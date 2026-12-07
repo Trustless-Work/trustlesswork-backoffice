@@ -2,8 +2,8 @@ import type { AnalyticsRange } from "@/features/admin-analytics/constants/analyt
 import type { AnalyticsGranularity } from "@/features/admin-analytics/types/analytics.types";
 
 export type UtcRangeBounds = {
-  readonly from: string;
-  readonly to: string;
+  readonly from?: string;
+  readonly to?: string;
 };
 
 function startOfUtcDay(date: Date): Date {
@@ -36,25 +36,27 @@ function shiftUtcDays(date: Date, delta: number): Date {
   return next;
 }
 
-/** Inclusive UTC bounds aligned to the selected analytics range. */
+/** Inclusive UTC bounds aligned to the selected analytics range. Empty for all time. */
 export function getUtcRangeBounds(range: AnalyticsRange): UtcRangeBounds {
+  if (range.periods === null) {
+    return {};
+  }
+
+  const periods = range.periods;
   const now = new Date();
   const to = now.toISOString();
 
   if (range.granularity === "month") {
-    const start = shiftUtcMonths(startOfUtcMonth(now), -(range.periods - 1));
+    const start = shiftUtcMonths(startOfUtcMonth(now), -(periods - 1));
     return { from: start.toISOString(), to };
   }
 
   if (range.granularity === "week") {
-    const start = shiftUtcDays(
-      startOfUtcWeek(now),
-      -7 * (range.periods - 1),
-    );
+    const start = shiftUtcDays(startOfUtcWeek(now), -7 * (periods - 1));
     return { from: start.toISOString(), to };
   }
 
-  const start = shiftUtcDays(startOfUtcDay(now), -(range.periods - 1));
+  const start = shiftUtcDays(startOfUtcDay(now), -(periods - 1));
   return { from: start.toISOString(), to };
 }
 
@@ -65,7 +67,16 @@ export function resolveResponseGranularity(
   return responseGranularity ?? fallback;
 }
 
-export function seriesParams(range: AnalyticsRange): Record<string, string | number> {
+export function seriesParams(
+  range: AnalyticsRange,
+): Record<string, string | number> {
+  if (range.periods === null) {
+    return {
+      granularity: range.granularity,
+      all: "true",
+    };
+  }
+
   return {
     granularity: range.granularity,
     periods: range.periods,

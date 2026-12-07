@@ -2,10 +2,12 @@ export type AnalyticsGranularity = "day" | "week" | "month";
 
 export type AnalyticsRange = {
   readonly granularity: AnalyticsGranularity;
-  readonly periods: number;
+  /** `null` means all time — no `from`/`to`, and series omit `periods`. */
+  readonly periods: number | null;
 };
 
 export type AnalyticsRangePresetId =
+  | "all"
   | "12m"
   | "30d"
   | "7d"
@@ -17,10 +19,11 @@ export type AnalyticsRangePreset = {
   readonly id: AnalyticsRangePresetId;
   readonly label: string;
   readonly granularity: AnalyticsGranularity;
-  readonly periods: number;
+  readonly periods: number | null;
 };
 
 export const ANALYTICS_RANGE_PRESETS: readonly AnalyticsRangePreset[] = [
+  { id: "all", label: "All time", granularity: "month", periods: null },
   { id: "12m", label: "Last 12 months", granularity: "month", periods: 12 },
   { id: "30d", label: "Last 30 days", granularity: "day", periods: 30 },
   { id: "7d", label: "Last 7 days", granularity: "day", periods: 7 },
@@ -35,6 +38,10 @@ export const DEFAULT_ANALYTICS_RANGE: AnalyticsRange = {
 };
 
 export const DEFAULT_ANALYTICS_RANGE_PRESET_ID: AnalyticsRangePresetId = "12m";
+
+export function isAllTimeRange(range: AnalyticsRange): boolean {
+  return range.periods === null;
+}
 
 export function isAnalyticsRangePresetId(
   value: string,
@@ -53,5 +60,8 @@ export function findRangePreset(
 }
 
 export function rangeQueryKey(range: AnalyticsRange): string {
+  if (range.periods === null) {
+    return `${range.granularity}:all`;
+  }
   return `${range.granularity}:${range.periods}`;
 }

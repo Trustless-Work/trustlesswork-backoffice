@@ -51,7 +51,8 @@ const MAX_PERIODS: Record<AnalyticsGranularity, number> = {
 
 export type ParsedAnalyticsSeriesParams = {
   readonly granularity: AnalyticsGranularity;
-  readonly periods: number;
+  /** `null` means all time — forward only `granularity` to Core. */
+  readonly periods: number | null;
 };
 
 type ParseSeriesResult =
@@ -82,6 +83,14 @@ function parsePeriodsValue(
   return parsed;
 }
 
+function isAllTimeFlag(raw: string | null): boolean {
+  if (raw === null) {
+    return false;
+  }
+  const normalized = raw.trim().toLowerCase();
+  return normalized === "true" || normalized === "1" || normalized === "all";
+}
+
 export function parseAnalyticsSeriesParams(
   searchParams: URLSearchParams,
 ): ParseSeriesResult {
@@ -95,9 +104,17 @@ export function parseAnalyticsSeriesParams(
     return { ok: false, error: NextResponse.json(body, { status: 400 }) };
   }
 
+  if (isAllTimeFlag(searchParams.get("all"))) {
+    return { ok: true, value: { granularity, periods: null } };
+  }
+
   const periodsRaw = searchParams.get("periods");
   if (periodsRaw !== null && periodsRaw.trim() !== "") {
-    const periods = parsePeriodsValue(periodsRaw.trim(), granularity);
+    const normalizedPeriods = periodsRaw.trim().toLowerCase();
+    if (normalizedPeriods === "all") {
+      return { ok: true, value: { granularity, periods: null } };
+    }
+    const periods = parsePeriodsValue(normalizedPeriods, granularity);
     if (periods === null) {
       const body: ProblemDetails = {
         status: 400,

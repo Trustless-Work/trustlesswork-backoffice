@@ -86,14 +86,16 @@ export const adminAnalyticsService = {
     query: RevenueEventsQuery,
   ): Promise<RevenueEventsResponse> {
     const bounds = getUtcRangeBounds(range);
+    const from = query.from ?? bounds.from;
+    const to = query.to ?? bounds.to;
     const { data } = await adminHttp.get<unknown>(
       `${ANALYTICS_BASE}/revenue/events`,
       {
         params: withContractVersion({
           limit: query.limit,
           offset: query.offset,
-          from: query.from ?? bounds.from,
-          to: query.to ?? bounds.to,
+          ...(from ? { from } : {}),
+          ...(to ? { to } : {}),
           ...(query.eventType ? { eventType: query.eventType } : {}),
           ...(query.sort ? { sort: query.sort } : {}),
           ...(query.order ? { order: query.order } : {}),

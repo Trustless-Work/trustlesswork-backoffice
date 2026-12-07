@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ANALYTICS_MONTHS,
+  parseAnalyticsSeriesParams,
   parseAnalyticsTopParams,
   parseMonthsParam,
   parseOptionalContractVersionParam,
@@ -124,6 +125,38 @@ describe("parseAnalyticsTopParams", () => {
     if (result.ok) {
       expect(result.value.by).toBe("fee");
       expect(result.value.limit).toBe(20);
+    }
+  });
+});
+
+describe("parseAnalyticsSeriesParams", () => {
+  it("treats all=true as all-time with null periods", () => {
+    const result = parseAnalyticsSeriesParams(
+      new URLSearchParams({ granularity: "month", all: "true" }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value).toEqual({ granularity: "month", periods: null });
+    }
+  });
+
+  it("treats periods=all as all-time", () => {
+    const result = parseAnalyticsSeriesParams(
+      new URLSearchParams({ granularity: "week", periods: "all" }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value).toEqual({ granularity: "week", periods: null });
+    }
+  });
+
+  it("keeps bounded periods", () => {
+    const result = parseAnalyticsSeriesParams(
+      new URLSearchParams({ granularity: "day", periods: "7" }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value).toEqual({ granularity: "day", periods: 7 });
     }
   });
 });

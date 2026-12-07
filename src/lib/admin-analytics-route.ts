@@ -29,12 +29,15 @@ export async function handleAdminAnalyticsGet(
 
 function buildSeriesQuery(params: {
   granularity: string;
-  periods: number;
+  periods: number | null;
 }): URLSearchParams {
-  return new URLSearchParams({
+  const query = new URLSearchParams({
     granularity: params.granularity,
-    periods: String(params.periods),
   });
+  if (params.periods !== null) {
+    query.set("periods", String(params.periods));
+  }
+  return query;
 }
 
 type AnalyticsProxyOptions = {
