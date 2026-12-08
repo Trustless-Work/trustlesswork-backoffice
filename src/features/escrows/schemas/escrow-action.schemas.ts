@@ -31,10 +31,75 @@ export const fundEscrowSchema = z.object({
 export type FundEscrowFormInput = z.input<typeof fundEscrowSchema>;
 export type FundEscrowFormData = z.output<typeof fundEscrowSchema>;
 
-export const withdrawFundsSchema = z.object({
-  address: stellarAddressSchema,
-  amount: amountFromInputSchema,
-});
+/** Keeps an entry's payout on Stellar; any other value is a CCTP domain. */
+export const STELLAR_PAYOUT_CHAIN = "stellar";
+
+/** Must match `MAX_CROSS_CHAIN_PAYOUTS` in the escrow contracts and the API. */
+export const MAX_CROSS_CHAIN_PAYOUTS = 5;
+
+const SOLANA_CCTP_DOMAIN = 5;
+const EVM_ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
+// Base58, 32-44 chars: the Solana wallet; the API derives its USDC account.
+const SOLANA_ADDRESS_REGEX = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/**
+ * One dispute or withdraw entry: a Stellar transfer to `address`, or a
+ * payout on another chain through CCTP (`crossChain`), which needs no
+ * Stellar address — the contract sends the 7th decimal CCTP can't carry to
+ * the escrow's platform. Nothing is stored on-chain.
+ */
+const payoutDistributionSchema = z
+  .object({
+    address: z.string().trim().default(""),
+    amount: amountFromInputSchema,
+    payoutChain: z.string().default(STELLAR_PAYOUT_CHAIN),
+    payoutRecipient: z.string().trim().default(""),
+  })
+  .superRefine((row, ctx) => {
+    if (row.payoutChain === STELLAR_PAYOUT_CHAIN) {
+      if (!isStellarPublicKey(row.address)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["address"],
+          message: row.address
+            ? "Enter a valid Stellar public key"
+            : "Address is required",
+        });
+      }
+      return;
+    }
+
+    const isSolana = Number(row.payoutChain) === SOLANA_CCTP_DOMAIN;
+    const isValid = isSolana
+      ? SOLANA_ADDRESS_REGEX.test(row.payoutRecipient)
+      : EVM_ADDRESS_REGEX.test(row.payoutRecipient);
+
+    if (!isValid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["payoutRecipient"],
+        message: isSolana
+          ? "Enter a valid Solana wallet address"
+          : "Enter a valid EVM address (0x...)",
+      });
+    }
+  })
+  .transform(({ address, amount, payoutChain, payoutRecipient }) =>
+    payoutChain === STELLAR_PAYOUT_CHAIN
+      ? { address, amount }
+      : {
+          amount,
+          crossChain: {
+            destinationDomain: Number(payoutChain),
+            recipientAddress: payoutRecipient,
+          },
+        },
+  );
+
+/** A dispute or withdraw entry as the API takes it. */
+export type DisputeDistribution = z.output<typeof payoutDistributionSchema>;
+
+export const withdrawFundsSchema = payoutDistributionSchema;
 
 export type WithdrawFundsFormInput = z.input<typeof withdrawFundsSchema>;
 export type WithdrawFundsFormData = z.output<typeof withdrawFundsSchema>;
@@ -115,15 +180,18 @@ export type ChangeMilestoneStatusFormData = z.infer<
   typeof changeMilestoneStatusSchema
 >;
 
-export const resolveDisputeDistributionSchema = z.object({
-  address: stellarAddressSchema,
-  amount: amountFromInputSchema,
-});
+export const resolveDisputeDistributionSchema = payoutDistributionSchema;
 
 export const resolveDisputeSchema = z.object({
   rows: z
     .array(resolveDisputeDistributionSchema)
-    .min(1, "Add at least one distribution"),
+    .min(1, "Add at least one distribution")
+    .refine(
+      (rows) =>
+        rows.filter((row) => "crossChain" in row).length <=
+        MAX_CROSS_CHAIN_PAYOUTS,
+      `At most ${MAX_CROSS_CHAIN_PAYOUTS} distributions can be paid on another chain`,
+    ),
 });
 
 export type ResolveDisputeFormInput = z.input<typeof resolveDisputeSchema>;

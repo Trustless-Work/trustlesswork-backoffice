@@ -39,11 +39,22 @@ import {
   refreshEscrowQueries,
   scheduleEscrowIndexerCatchUp,
 } from "@/features/escrows/utils/escrow-query.helper";
+import type { DisputeDistribution } from "@/features/escrows/schemas/escrow-action.schemas";
 import { getEscrowErrorMessage } from "@/features/escrows/utils/escrow-error.helper";
 import { showEscrowTransactionSuccessToast } from "@/features/escrows/utils/escrow-transaction-toast.helper";
 import { playSound } from "@/lib/sounds";
 import { useSignAndSend } from "@/features/escrows/hooks/useSignAndSend";
 import { useWalletContext } from "@/providers/WalletProvider";
+
+/**
+ * A resolve or withdraw payload whose entries may be CCTP payouts with no
+ * Stellar address. The SDK types only know `{ address, amount }` but post
+ * the body unchanged, and the API accepts both shapes.
+ */
+type WithDisputeDistributions<T extends { distributions: unknown }> = Omit<
+  T,
+  "distributions"
+> & { distributions: DisputeDistribution[] };
 
 export function useEscrowActions(contractId: string, escrowType: EscrowType) {
   const { walletAddress } = useWalletContext();
@@ -192,24 +203,43 @@ export function useEscrowActions(contractId: string, escrowType: EscrowType) {
   const resolve = useCallback(
     (
       payload:
-        | SingleReleaseResolveDisputePayload
-        | MultiReleaseResolveDisputePayload,
+        | WithDisputeDistributions<SingleReleaseResolveDisputePayload>
+        | WithDisputeDistributions<MultiReleaseResolveDisputePayload>,
     ) =>
-      runAction(() => signAndSend(() => resolveDispute(payload, escrowType)), {
-        loading: "Resolving dispute...",
-        success: "Dispute resolved",
-      }),
+      runAction(
+        () =>
+          signAndSend(() =>
+            resolveDispute(
+              payload as
+                | SingleReleaseResolveDisputePayload
+                | MultiReleaseResolveDisputePayload,
+              escrowType,
+            ),
+          ),
+        {
+          loading: "Resolving dispute...",
+          success: "Dispute resolved",
+        },
+      ),
     [escrowType, resolveDispute, runAction, signAndSend],
   );
 
   const withdraw = useCallback(
     (
       payload:
-        | SingleReleaseWithdrawRemainingFundsPayload
-        | MultiReleaseWithdrawRemainingFundsPayload,
+        | WithDisputeDistributions<SingleReleaseWithdrawRemainingFundsPayload>
+        | WithDisputeDistributions<MultiReleaseWithdrawRemainingFundsPayload>,
     ) =>
       runAction(
-        () => signAndSend(() => withdrawRemainingFunds(payload, escrowType)),
+        () =>
+          signAndSend(() =>
+            withdrawRemainingFunds(
+              payload as
+                | SingleReleaseWithdrawRemainingFundsPayload
+                | MultiReleaseWithdrawRemainingFundsPayload,
+              escrowType,
+            ),
+          ),
         {
           loading: "Withdrawing remaining funds...",
           success: "Remaining funds withdrawn",

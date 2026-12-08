@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
+  STELLAR_PAYOUT_CHAIN,
   changeMilestoneStatusSchema,
   createManageMilestonesSchema,
   fundEscrowSchema,
@@ -33,13 +34,18 @@ export function useFundEscrowForm() {
   });
 }
 
+/** An empty dispute or withdraw entry, paid on Stellar. */
+export const EMPTY_PAYOUT_ROW = {
+  address: "",
+  amount: "",
+  payoutChain: STELLAR_PAYOUT_CHAIN,
+  payoutRecipient: "",
+} satisfies WithdrawFundsFormInput;
+
 export function useWithdrawFundsForm(defaultAddress = "") {
   return useForm<WithdrawFundsFormInput, unknown, WithdrawFundsFormData>({
     resolver: zodResolver(withdrawFundsSchema),
-    defaultValues: {
-      address: defaultAddress,
-      amount: "",
-    },
+    defaultValues: { ...EMPTY_PAYOUT_ROW, address: defaultAddress },
     mode: "onChange",
   });
 }
@@ -69,7 +75,7 @@ export function useChangeMilestoneStatusForm(defaultStatus = "") {
 }
 
 export function useResolveDisputeForm(
-  defaultRows: ResolveDisputeFormInput["rows"] = [{ address: "", amount: "" }],
+  defaultRows: ResolveDisputeFormInput["rows"] = [EMPTY_PAYOUT_ROW],
 ) {
   return useForm<ResolveDisputeFormInput, unknown, ResolveDisputeFormData>({
     resolver: zodResolver(resolveDisputeSchema),
