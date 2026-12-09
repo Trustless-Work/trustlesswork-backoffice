@@ -97,7 +97,7 @@ type SummaryLike = {
   createdAt: string;
   updatedAt: string;
   status: EscrowStatus | string | null;
-  type: EscrowType | string;
+  type: EscrowType | string | null;
   balance?: string;
   asset?: EscrowAsset | null;
   snapshot: unknown;
@@ -287,7 +287,7 @@ export function mapEscrowSummaryToListItem(
     contractId: summary.contractId,
     type: stored.type,
     status,
-    engagementId: stored.engagementId || summary.engagementId || null,
+    engagementId: stored.engagementId || null,
     title: stored.title,
     description: stored.description,
     createdAt: summary.createdAt,

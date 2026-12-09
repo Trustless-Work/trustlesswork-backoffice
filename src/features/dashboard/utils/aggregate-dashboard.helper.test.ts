@@ -16,16 +16,17 @@ function summary(
     Pick<EscrowSummary, "contractId" | "status" | "type" | "createdAt"> & {
       amount?: string | null;
     },
-): EscrowSummary & { amount: string | null } {
+): EscrowSummary {
   return {
     network: "testnet",
-    engagementId: "eng-1",
-    totalAmount: "1",
+    anomalies: [],
     amount: "100",
     balance: "40",
     asset: null,
     lastLedgerSeq: "1",
     updatedAt: overrides.createdAt,
+    firstLedgerClosedAt: null,
+    lastLedgerClosedAt: null,
     snapshot: {
       title: "Test",
       description: "Desc",
@@ -51,12 +52,12 @@ function summary(
 function financial(
   overrides: Partial<EscrowFinancial> &
     Pick<EscrowFinancial, "contractId"> & { amount?: string | null },
-): EscrowFinancial & { amount: string | null } {
+): EscrowFinancial {
   return {
     type: "single-release",
     asset: "USDC",
+    assetInfo: null,
     platformFee: "1",
-    totalAmount: "1",
     amount: "100",
     totalDeposited: "100",
     totalReleased: "30",
@@ -122,7 +123,6 @@ describe("aggregateDashboardMetrics", () => {
         createdAt: `${day}T11:00:00.000Z`,
         balance: "25",
         amount: "80",
-        totalAmount: "1",
       }),
       summary({
         contractId: "c3",
@@ -187,7 +187,7 @@ describe("aggregateDashboardMetrics", () => {
     ]);
   });
 
-  it("uses amount for deal size and ignores the removed totalAmount field", () => {
+  it("uses amount for deal size", () => {
     const metrics = aggregateDashboardMetrics({
       escrows: [
         summary({
@@ -195,7 +195,6 @@ describe("aggregateDashboardMetrics", () => {
           status: "active",
           type: "single-release",
           createdAt: "2026-05-10T10:00:00.000Z",
-          totalAmount: "1",
           amount: "250.5",
           balance: "0",
         }),
@@ -204,7 +203,6 @@ describe("aggregateDashboardMetrics", () => {
         financial({
           contractId: "c1",
           totalDeposited: "0",
-          totalAmount: "999",
           amount: "40",
           balance: "0",
         }),

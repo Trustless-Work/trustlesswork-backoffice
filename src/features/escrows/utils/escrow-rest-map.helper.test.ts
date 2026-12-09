@@ -6,25 +6,28 @@ import {
 } from "@/features/escrows/utils/escrow-rest-map.helper";
 
 function buildEscrowSummary(
-  overrides?: Partial<EscrowSummary> & { amount?: string | null },
-): EscrowSummary & { amount: string | null } {
+  overrides?: Partial<EscrowSummary>,
+): EscrowSummary {
   return {
     network: "testnet",
     contractId: "CDCONTRACT",
     type: "single-release",
-    engagementId: "ENG-1",
     status: "active",
-    totalAmount: null,
+    anomalies: [],
     amount: "250.5",
     balance: "250.5",
     asset: {
       name: "USDC",
       address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
       contractId: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      decimals: 7,
+      resolved: true,
     },
     lastLedgerSeq: "1",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-02T00:00:00.000Z",
+    firstLedgerClosedAt: null,
+    lastLedgerClosedAt: null,
     snapshot: {
       title: "Payroll",
       description: "Monthly payroll escrow",
@@ -120,12 +123,12 @@ describe("mapEscrowSummaryToListItem", () => {
     });
   });
 
-  it("reads engagementId from snapshot when root field is missing", () => {
+  it("reads engagementId from snapshot", () => {
+    const base = buildEscrowSummary();
     const item = mapEscrowSummaryToListItem(
       buildEscrowSummary({
-        engagementId: undefined as unknown as string,
         snapshot: {
-          ...buildEscrowSummary().snapshot,
+          ...base.snapshot!,
           engagementId: "payroll-2026-09-Q2",
         },
       }),
@@ -136,11 +139,18 @@ describe("mapEscrowSummaryToListItem", () => {
   });
 
   it("prefers root asset name over trustline symbol", () => {
+    const base = buildEscrowSummary();
     const item = mapEscrowSummaryToListItem(
       buildEscrowSummary({
-        asset: { name: "EURC", address: null, contractId: null },
+        asset: {
+          name: "EURC",
+          address: null,
+          contractId: null,
+          decimals: 7,
+          resolved: false,
+        },
         snapshot: {
-          ...buildEscrowSummary().snapshot,
+          ...base.snapshot!,
           trustline: { address: "CUSDC", symbol: "USDC" },
         },
       }),
@@ -151,15 +161,15 @@ describe("mapEscrowSummaryToListItem", () => {
 
   it("keeps amount null when the read-model has not projected it", () => {
     const item = mapEscrowSummaryToListItem(
-      buildEscrowSummary({ amount: null, totalAmount: "999" }),
+      buildEscrowSummary({ amount: null }),
     );
 
     expect(item?.amount).toBeNull();
   });
 
-  it("ignores the removed totalAmount field", () => {
+  it("maps projected amount from the read-model", () => {
     const item = mapEscrowSummaryToListItem(
-      buildEscrowSummary({ amount: "80", totalAmount: "1" }),
+      buildEscrowSummary({ amount: "80" }),
     );
 
     expect(item?.amount).toBe(80);

@@ -12,29 +12,28 @@ function createPayrollEscrow(
   return {
     type: "multi-release",
     contractId: "CABC",
+    signer: "G1",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
     title: "Payroll",
     description: "Payroll",
     engagementId: "payroll:2026-12:1",
     platformFee: 0,
-    receiverMemo: 0,
     roles: {
-      approver: "G1",
-      serviceProvider: "G2",
-      platformAddress: "G3",
-      releaseSigner: "G4",
-      disputeResolver: "G5",
-      receiver: "G6",
+      approvers: ["G1"],
+      serviceProviders: ["G2"],
+      platform: "G3",
+      releaseSigners: ["G4"],
+      disputeResolvers: ["G5"],
+      admin: "G7",
     },
     trustline: {
       address: "USDC",
       symbol: "USDC",
-      decimals: 7,
     },
     milestones,
     balance: 0,
-  } as StoredMultiReleaseEscrow;
+  };
 }
 
 describe("getPayrollRunStatus", () => {
