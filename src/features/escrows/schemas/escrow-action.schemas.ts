@@ -48,7 +48,7 @@ const SOLANA_ADDRESS_REGEX = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
  * Stellar address — the contract sends the 7th decimal CCTP can't carry to
  * the escrow's platform. Nothing is stored on-chain.
  */
-const payoutDistributionSchema = z
+export const payoutDistributionSchema = z
   .object({
     address: z.string().trim().default(""),
     amount: amountFromInputSchema,
@@ -99,10 +99,26 @@ const payoutDistributionSchema = z
 /** A dispute or withdraw entry as the API takes it. */
 export type DisputeDistribution = z.output<typeof payoutDistributionSchema>;
 
-export const withdrawFundsSchema = payoutDistributionSchema;
+/** The entries of a dispute resolution or a withdraw. */
+const payoutRowsSchema = z.object({
+  rows: z
+    .array(payoutDistributionSchema)
+    .min(1, "Add at least one distribution")
+    .refine(
+      (rows) =>
+        rows.filter((row) => "crossChain" in row).length <=
+        MAX_CROSS_CHAIN_PAYOUTS,
+      `At most ${MAX_CROSS_CHAIN_PAYOUTS} distributions can be paid on another chain`,
+    ),
+});
 
-export type WithdrawFundsFormInput = z.input<typeof withdrawFundsSchema>;
-export type WithdrawFundsFormData = z.output<typeof withdrawFundsSchema>;
+export type PayoutRowsFormInput = z.input<typeof payoutRowsSchema>;
+export type PayoutRowsFormData = z.output<typeof payoutRowsSchema>;
+
+export const withdrawFundsSchema = payoutRowsSchema;
+
+export type WithdrawFundsFormInput = PayoutRowsFormInput;
+export type WithdrawFundsFormData = PayoutRowsFormData;
 
 const updateEngagementIdSchema = z
   .string()
@@ -180,22 +196,10 @@ export type ChangeMilestoneStatusFormData = z.infer<
   typeof changeMilestoneStatusSchema
 >;
 
-export const resolveDisputeDistributionSchema = payoutDistributionSchema;
+export const resolveDisputeSchema = payoutRowsSchema;
 
-export const resolveDisputeSchema = z.object({
-  rows: z
-    .array(resolveDisputeDistributionSchema)
-    .min(1, "Add at least one distribution")
-    .refine(
-      (rows) =>
-        rows.filter((row) => "crossChain" in row).length <=
-        MAX_CROSS_CHAIN_PAYOUTS,
-      `At most ${MAX_CROSS_CHAIN_PAYOUTS} distributions can be paid on another chain`,
-    ),
-});
-
-export type ResolveDisputeFormInput = z.input<typeof resolveDisputeSchema>;
-export type ResolveDisputeFormData = z.output<typeof resolveDisputeSchema>;
+export type ResolveDisputeFormInput = PayoutRowsFormInput;
+export type ResolveDisputeFormData = PayoutRowsFormData;
 
 const manageExistingMilestoneSchema = z.object({
   index: z.number().int().min(0),

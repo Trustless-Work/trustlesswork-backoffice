@@ -40,12 +40,12 @@ export const EMPTY_PAYOUT_ROW = {
   amount: "",
   payoutChain: STELLAR_PAYOUT_CHAIN,
   payoutRecipient: "",
-} satisfies WithdrawFundsFormInput;
+} satisfies WithdrawFundsFormInput["rows"][number];
 
-export function useWithdrawFundsForm(defaultAddress = "") {
+export function useWithdrawFundsForm() {
   return useForm<WithdrawFundsFormInput, unknown, WithdrawFundsFormData>({
     resolver: zodResolver(withdrawFundsSchema),
-    defaultValues: { ...EMPTY_PAYOUT_ROW, address: defaultAddress },
+    defaultValues: { rows: [EMPTY_PAYOUT_ROW] },
     mode: "onChange",
   });
 }

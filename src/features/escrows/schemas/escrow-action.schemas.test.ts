@@ -3,6 +3,7 @@ import {
   MAX_CROSS_CHAIN_PAYOUTS,
   STELLAR_PAYOUT_CHAIN,
   createManageMilestonesSchema,
+  payoutDistributionSchema,
   resolveDisputeSchema,
   updateEscrowSchema,
   withdrawFundsSchema,
@@ -239,7 +240,7 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("keeps a Stellar entry as a plain distribution", () => {
-    const result = withdrawFundsSchema.safeParse(row());
+    const result = payoutDistributionSchema.safeParse(row());
 
     expect(result.success && result.data).toEqual({
       address: VALID_ADDRESS,
@@ -248,7 +249,7 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("pays another chain without a Stellar address", () => {
-    const result = withdrawFundsSchema.safeParse(
+    const result = payoutDistributionSchema.safeParse(
       row({ address: "", payoutChain: "6", payoutRecipient: EVM_RECIPIENT }),
     );
 
@@ -259,7 +260,7 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("drops a leftover Stellar address once the entry is cross-chain", () => {
-    const result = withdrawFundsSchema.safeParse(
+    const result = payoutDistributionSchema.safeParse(
       row({ payoutChain: "6", payoutRecipient: EVM_RECIPIENT }),
     );
 
@@ -268,7 +269,7 @@ describe("cross-chain dispute and withdraw payouts", () => {
 
   it("still requires a valid Stellar address on Stellar", () => {
     for (const address of ["", "GNOTVALID"]) {
-      const result = withdrawFundsSchema.safeParse(row({ address }));
+      const result = payoutDistributionSchema.safeParse(row({ address }));
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -278,7 +279,7 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("accepts a Solana wallet for domain 5", () => {
-    const result = withdrawFundsSchema.safeParse(
+    const result = payoutDistributionSchema.safeParse(
       row({ payoutChain: "5", payoutRecipient: SOLANA_RECIPIENT }),
     );
 
@@ -286,10 +287,12 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("rejects a recipient that does not fit the chain", () => {
-    const evmOnSolana = withdrawFundsSchema.safeParse(
+    const evmOnSolana = payoutDistributionSchema.safeParse(
       row({ payoutChain: "5", payoutRecipient: EVM_RECIPIENT }),
     );
-    const missing = withdrawFundsSchema.safeParse(row({ payoutChain: "3" }));
+    const missing = payoutDistributionSchema.safeParse(
+      row({ payoutChain: "3" }),
+    );
 
     for (const result of [evmOnSolana, missing]) {
       expect(result.success).toBe(false);
@@ -300,29 +303,61 @@ describe("cross-chain dispute and withdraw payouts", () => {
   });
 
   it("ignores a leftover recipient once the entry is back on Stellar", () => {
-    const result = withdrawFundsSchema.safeParse(
+    const result = payoutDistributionSchema.safeParse(
       row({ payoutRecipient: EVM_RECIPIENT }),
     );
 
     expect(result.success && "crossChain" in result.data).toBe(false);
   });
 
-  it(`caps a dispute at ${MAX_CROSS_CHAIN_PAYOUTS} cross-chain entries`, () => {
-    const crossChainRow = row({
-      payoutChain: "6",
-      payoutRecipient: EVM_RECIPIENT,
-    });
-    const atLimit = Array.from(
-      { length: MAX_CROSS_CHAIN_PAYOUTS },
-      () => crossChainRow,
-    );
+  it.each([
+    ["a dispute", resolveDisputeSchema],
+    ["a withdraw", withdrawFundsSchema],
+  ])(
+    `caps %s at ${MAX_CROSS_CHAIN_PAYOUTS} cross-chain entries`,
+    (_, schema) => {
+      const crossChainRow = row({
+        payoutChain: "6",
+        payoutRecipient: EVM_RECIPIENT,
+      });
+      const atLimit = Array.from(
+        { length: MAX_CROSS_CHAIN_PAYOUTS },
+        () => crossChainRow,
+      );
 
-    expect(
-      resolveDisputeSchema.safeParse({ rows: [...atLimit, row()] }).success,
-    ).toBe(true);
-    expect(
-      resolveDisputeSchema.safeParse({ rows: [...atLimit, crossChainRow] })
-        .success,
-    ).toBe(false);
+      expect(schema.safeParse({ rows: [...atLimit, row()] }).success).toBe(
+        true,
+      );
+      expect(
+        schema.safeParse({ rows: [...atLimit, crossChainRow] }).success,
+      ).toBe(false);
+    },
+  );
+
+  it("withdraws to several recipients across chains", () => {
+    const result = withdrawFundsSchema.safeParse({
+      rows: [
+        row({ amount: "1" }),
+        row({ address: `G${"B".repeat(55)}`, amount: "0.5" }),
+        row({
+          amount: "0.5",
+          payoutChain: "6",
+          payoutRecipient: EVM_RECIPIENT,
+        }),
+      ],
+    });
+
+    expect(result.success && result.data.rows).toEqual([
+      { address: VALID_ADDRESS, amount: 1 },
+      { address: `G${"B".repeat(55)}`, amount: 0.5 },
+      {
+        amount: 0.5,
+        crossChain: { destinationDomain: 6, recipientAddress: EVM_RECIPIENT },
+      },
+    ]);
+  });
+
+  it("needs at least one withdraw entry", () => {
+    expect(withdrawFundsSchema.safeParse({ rows: [] }).success).toBe(false);
   });
 });

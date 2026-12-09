@@ -169,9 +169,10 @@ export const EscrowGeneralActions = ({ escrow }: EscrowGeneralActionsProps) => {
   // (see MilestoneActionsMenu).
   const showPayoutPreference = policy.canManagePayoutPreference();
 
-  const hasFundingGroup = showFund || showWithdraw;
+  const hasFundingGroup = showFund;
   const hasConfigurationGroup = showUpdate || showManageMilestones;
-  const hasReleasesGroup = showRelease || showDispute || showResolve;
+  const hasReleasesGroup =
+    showRelease || showDispute || showResolve || showWithdraw;
   const hasPayoutGroup = showPayoutPreference;
 
   return (
@@ -192,15 +193,12 @@ export const EscrowGeneralActions = ({ escrow }: EscrowGeneralActionsProps) => {
         <ActionGroup
           id="funding"
           title="Funding"
-          description="Add or recover funds held in the escrow."
+          description="Add funds to the escrow."
           open={openGroup === "funding"}
           onToggle={handleToggleGroup}
         >
           {showFund ? (
             <FundEscrowAction escrow={escrow} icon={Wallet} />
-          ) : null}
-          {showWithdraw ? (
-            <WithdrawFundsAction escrow={escrow} icon={Banknote} />
           ) : null}
         </ActionGroup>
       ) : null}
@@ -226,7 +224,7 @@ export const EscrowGeneralActions = ({ escrow }: EscrowGeneralActionsProps) => {
         <ActionGroup
           id="releases-disputes"
           title="Releases & Disputes"
-          description="Release funds or manage disputes for this escrow."
+          description="Release funds, manage disputes or withdraw the remaining balance."
           open={openGroup === "releases-disputes"}
           onToggle={handleToggleGroup}
         >
@@ -246,6 +244,9 @@ export const EscrowGeneralActions = ({ escrow }: EscrowGeneralActionsProps) => {
           ) : null}
           {showResolve ? (
             <ResolveDisputeAction escrow={escrow} icon={Gavel} />
+          ) : null}
+          {showWithdraw ? (
+            <WithdrawFundsAction escrow={escrow} icon={Banknote} />
           ) : null}
         </ActionGroup>
       ) : null}

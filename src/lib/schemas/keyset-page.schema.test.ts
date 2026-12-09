@@ -53,8 +53,7 @@ describe("escrow action schemas", () => {
 
   it("rejects invalid withdraw payloads", () => {
     const result = withdrawFundsSchema.safeParse({
-      address: "not-a-key",
-      amount: "0",
+      rows: [{ address: "not-a-key", amount: "0" }],
     });
     expect(result.success).toBe(false);
   });
