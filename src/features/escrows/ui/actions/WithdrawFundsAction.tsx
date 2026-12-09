@@ -9,13 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useWithdrawFundsForm } from "@/features/escrows/hooks/useEscrowActionForms";
+import {
+  EMPTY_PAYOUT_ROW,
+  useWithdrawFundsForm,
+} from "@/features/escrows/hooks/useEscrowActionForms";
 import { useEscrowActionsContext } from "@/features/escrows/providers/EscrowActionsProvider";
 import type { WithdrawFundsFormData } from "@/features/escrows/schemas/escrow-action.schemas";
 import type { EscrowActionProps } from "@/features/escrows/types/escrow-action.types";
 import { ActionTrigger } from "@/features/escrows/ui/actions/ActionTrigger";
+import { PayoutRowsFields } from "@/features/escrows/ui/actions/PayoutRowsFields";
 
 export const WithdrawFundsAction = ({
   escrow,
@@ -36,17 +38,12 @@ export const WithdrawFundsAction = ({
       const result = await withdraw({
         contractId: escrow.contractId,
         disputeResolver: walletAddress,
-        distributions: [
-          {
-            address: values.address,
-            amount: values.amount,
-          },
-        ],
+        distributions: values.rows,
       });
 
       if (result) {
         setOpen(false);
-        form.reset({ address: "", amount: "" });
+        form.reset({ rows: [EMPTY_PAYOUT_ROW] });
       }
     },
   );
@@ -66,46 +63,16 @@ export const WithdrawFundsAction = ({
         onOpenChange={(nextOpen) => {
           setOpen(nextOpen);
           if (!nextOpen) {
-            form.reset({ address: "", amount: "" });
+            form.reset({ rows: [EMPTY_PAYOUT_ROW] });
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className="sm:max-w-xl">
           <form onSubmit={handleSubmit}>
             <DialogHeader>
               <DialogTitle>Withdraw Remaining Funds</DialogTitle>
             </DialogHeader>
-            <div className="flex flex-col gap-3 py-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="withdraw-address">Recipient</Label>
-                <Input
-                  id="withdraw-address"
-                  placeholder="G…"
-                  {...form.register("address")}
-                />
-                {form.formState.errors.address ? (
-                  <p className="text-sm text-destructive">
-                    {form.formState.errors.address.message}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="withdraw-amount">Amount</Label>
-                <Input
-                  id="withdraw-amount"
-                  type="number"
-                  min={0}
-                  step="any"
-                  placeholder="e.g. 250"
-                  {...form.register("amount")}
-                />
-                {form.formState.errors.amount ? (
-                  <p className="text-sm text-destructive">
-                    {form.formState.errors.amount.message}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+            <PayoutRowsFields form={form} disabled={loading} />
             <DialogFooter>
               <Button
                 type="button"

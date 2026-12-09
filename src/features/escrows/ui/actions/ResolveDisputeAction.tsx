@@ -1,8 +1,6 @@
 "use client";
 
-import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
-import { useFieldArray } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,8 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { useResolveDisputeForm } from "@/features/escrows/hooks/useEscrowActionForms";
+import {
+  EMPTY_PAYOUT_ROW,
+  useResolveDisputeForm,
+} from "@/features/escrows/hooks/useEscrowActionForms";
 import { useEscrowActionsContext } from "@/features/escrows/providers/EscrowActionsProvider";
 import type { ResolveDisputeFormData } from "@/features/escrows/schemas/escrow-action.schemas";
 import type {
@@ -21,6 +21,7 @@ import type {
 } from "@/features/escrows/types/escrow-action.types";
 import { isStoredMultiReleaseEscrow } from "@/features/escrows/types/escrow.types";
 import { ActionTrigger } from "@/features/escrows/ui/actions/ActionTrigger";
+import { PayoutRowsFields } from "@/features/escrows/ui/actions/PayoutRowsFields";
 import { formatMilestoneNumbers } from "@/features/escrows/utils/milestone-batch.helper";
 
 type ResolveDisputeActionProps = EscrowActionProps | EscrowMilestoneActionProps;
@@ -47,10 +48,6 @@ export const ResolveDisputeAction = (props: ResolveDisputeActionProps) => {
   const isMulti = isStoredMultiReleaseEscrow(escrow);
   const [open, setOpen] = useState(false);
   const form = useResolveDisputeForm();
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "rows",
-  });
   const { resolve, loading, walletAddress } = useEscrowActionsContext();
 
   if (isMulti && (!milestoneIndexes || milestoneIndexes.length === 0)) {
@@ -83,7 +80,7 @@ export const ResolveDisputeAction = (props: ResolveDisputeActionProps) => {
 
       if (result) {
         setOpen(false);
-        form.reset({ rows: [{ address: "", amount: "" }] });
+        form.reset({ rows: [EMPTY_PAYOUT_ROW] });
         onSuccess?.();
       }
     },
@@ -105,7 +102,7 @@ export const ResolveDisputeAction = (props: ResolveDisputeActionProps) => {
         onOpenChange={(nextOpen) => {
           setOpen(nextOpen);
           if (!nextOpen) {
-            form.reset({ rows: [{ address: "", amount: "" }] });
+            form.reset({ rows: [EMPTY_PAYOUT_ROW] });
           }
         }}
       >
@@ -123,67 +120,7 @@ export const ResolveDisputeAction = (props: ResolveDisputeActionProps) => {
               </p>
             ) : null}
 
-            <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto py-4">
-              {fields.map((field, index) => (
-                <div
-                  key={field.id}
-                  className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_140px_auto]"
-                >
-                  <div className="flex flex-col gap-1">
-                    <Input
-                      placeholder="Recipient G…"
-                      {...form.register(`rows.${index}.address`)}
-                    />
-                    {form.formState.errors.rows?.[index]?.address ? (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.rows[index]?.address?.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Input
-                      type="number"
-                      min={0}
-                      step="any"
-                      placeholder="Amount"
-                      {...form.register(`rows.${index}.amount`)}
-                    />
-                    {form.formState.errors.rows?.[index]?.amount ? (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.rows[index]?.amount?.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  {fields.length > 1 ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => remove(index)}
-                    >
-                      <Trash2Icon />
-                    </Button>
-                  ) : null}
-                </div>
-              ))}
-
-              {form.formState.errors.rows?.root ? (
-                <p className="text-sm text-destructive">
-                  {form.formState.errors.rows.root.message}
-                </p>
-              ) : null}
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="self-start"
-                onClick={() => append({ address: "", amount: "" })}
-              >
-                <PlusIcon />
-                Add distribution
-              </Button>
-            </div>
+            <PayoutRowsFields form={form} disabled={loading} />
 
             <DialogFooter>
               <Button
