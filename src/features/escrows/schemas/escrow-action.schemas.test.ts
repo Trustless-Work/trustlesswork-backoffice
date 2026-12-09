@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_CROSS_CHAIN_PAYOUTS,
+  STELLAR_PAYOUT_CHAIN,
   createManageMilestonesSchema,
+  payoutDistributionSchema,
+  resolveDisputeSchema,
   updateEscrowSchema,
+  withdrawFundsSchema,
 } from "@/features/escrows/schemas/escrow-action.schemas";
 import { getApprovalsTargetExceedsApproversMessage } from "@/features/escrows/utils/create-escrow.helper";
 
@@ -219,5 +224,140 @@ describe("updateEscrowSchema", () => {
     }
 
     expect(result.data.roles.observers).toEqual([`G${"E".repeat(55)}`]);
+  });
+});
+
+describe("cross-chain dispute and withdraw payouts", () => {
+  const EVM_RECIPIENT = `0x${"ab".repeat(20)}`;
+  const SOLANA_RECIPIENT = "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV";
+
+  const row = (overrides: Record<string, string> = {}) => ({
+    address: VALID_ADDRESS,
+    amount: "100",
+    payoutChain: STELLAR_PAYOUT_CHAIN,
+    payoutRecipient: "",
+    ...overrides,
+  });
+
+  it("keeps a Stellar entry as a plain distribution", () => {
+    const result = payoutDistributionSchema.safeParse(row());
+
+    expect(result.success && result.data).toEqual({
+      address: VALID_ADDRESS,
+      amount: 100,
+    });
+  });
+
+  it("pays another chain without a Stellar address", () => {
+    const result = payoutDistributionSchema.safeParse(
+      row({ address: "", payoutChain: "6", payoutRecipient: EVM_RECIPIENT }),
+    );
+
+    expect(result.success && result.data).toEqual({
+      amount: 100,
+      crossChain: { destinationDomain: 6, recipientAddress: EVM_RECIPIENT },
+    });
+  });
+
+  it("drops a leftover Stellar address once the entry is cross-chain", () => {
+    const result = payoutDistributionSchema.safeParse(
+      row({ payoutChain: "6", payoutRecipient: EVM_RECIPIENT }),
+    );
+
+    expect(result.success && "address" in result.data).toBe(false);
+  });
+
+  it("still requires a valid Stellar address on Stellar", () => {
+    for (const address of ["", "GNOTVALID"]) {
+      const result = payoutDistributionSchema.safeParse(row({ address }));
+
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(["address"]);
+      }
+    }
+  });
+
+  it("accepts a Solana wallet for domain 5", () => {
+    const result = payoutDistributionSchema.safeParse(
+      row({ payoutChain: "5", payoutRecipient: SOLANA_RECIPIENT }),
+    );
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a recipient that does not fit the chain", () => {
+    const evmOnSolana = payoutDistributionSchema.safeParse(
+      row({ payoutChain: "5", payoutRecipient: EVM_RECIPIENT }),
+    );
+    const missing = payoutDistributionSchema.safeParse(
+      row({ payoutChain: "3" }),
+    );
+
+    for (const result of [evmOnSolana, missing]) {
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(["payoutRecipient"]);
+      }
+    }
+  });
+
+  it("ignores a leftover recipient once the entry is back on Stellar", () => {
+    const result = payoutDistributionSchema.safeParse(
+      row({ payoutRecipient: EVM_RECIPIENT }),
+    );
+
+    expect(result.success && "crossChain" in result.data).toBe(false);
+  });
+
+  it.each([
+    ["a dispute", resolveDisputeSchema],
+    ["a withdraw", withdrawFundsSchema],
+  ])(
+    `caps %s at ${MAX_CROSS_CHAIN_PAYOUTS} cross-chain entries`,
+    (_, schema) => {
+      const crossChainRow = row({
+        payoutChain: "6",
+        payoutRecipient: EVM_RECIPIENT,
+      });
+      const atLimit = Array.from(
+        { length: MAX_CROSS_CHAIN_PAYOUTS },
+        () => crossChainRow,
+      );
+
+      expect(schema.safeParse({ rows: [...atLimit, row()] }).success).toBe(
+        true,
+      );
+      expect(
+        schema.safeParse({ rows: [...atLimit, crossChainRow] }).success,
+      ).toBe(false);
+    },
+  );
+
+  it("withdraws to several recipients across chains", () => {
+    const result = withdrawFundsSchema.safeParse({
+      rows: [
+        row({ amount: "1" }),
+        row({ address: `G${"B".repeat(55)}`, amount: "0.5" }),
+        row({
+          amount: "0.5",
+          payoutChain: "6",
+          payoutRecipient: EVM_RECIPIENT,
+        }),
+      ],
+    });
+
+    expect(result.success && result.data.rows).toEqual([
+      { address: VALID_ADDRESS, amount: 1 },
+      { address: `G${"B".repeat(55)}`, amount: 0.5 },
+      {
+        amount: 0.5,
+        crossChain: { destinationDomain: 6, recipientAddress: EVM_RECIPIENT },
+      },
+    ]);
+  });
+
+  it("needs at least one withdraw entry", () => {
+    expect(withdrawFundsSchema.safeParse({ rows: [] }).success).toBe(false);
   });
 });
