@@ -10,4 +10,25 @@ export class PayrollEnv {
   get disputeResolver(): string | undefined {
     return this.config.NEXT_PUBLIC_PAYROLL_DISPUTE_RESOLVER;
   }
+
+  /** Escrow `roles.admin` — independent from Alberto / other control roles. */
+  get admin(): string | undefined {
+    return this.config.NEXT_PUBLIC_PAYROLL_ADMIN;
+  }
+
+  get albertoAddress(): string | undefined {
+    return this.config.NEXT_PUBLIC_PAYROLL_ALBERTO_ADDRESS;
+  }
+
+  get joelAddress(): string | undefined {
+    return this.config.NEXT_PUBLIC_PAYROLL_JOEL_ADDRESS;
+  }
+
+  get calebAddress(): string | undefined {
+    return this.config.NEXT_PUBLIC_PAYROLL_CALEB_ADDRESS;
+  }
+
+  get armandoAddress(): string | undefined {
+    return this.config.NEXT_PUBLIC_PAYROLL_ARMANDO_ADDRESS;
+  }
 }

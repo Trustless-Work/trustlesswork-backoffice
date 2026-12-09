@@ -1,4 +1,4 @@
-import { PAYROLL_TEAM } from "@/features/payroll/constants/team.constants";
+import { getPayrollTeam } from "@/features/payroll/constants/team.constants";
 import type { EscrowMilestone } from "@/features/escrows/utils/escrow-milestone.helper";
 import { isMilestoneReleased } from "@/features/escrows/utils/escrow-milestone.helper";
 
@@ -32,7 +32,9 @@ function resolveMemberMeta(milestone: EscrowMilestone): {
       ? milestone.receiver
       : "";
 
-  const byAddress = PAYROLL_TEAM.find((member) => member.address === receiver);
+  const byAddress = getPayrollTeam().find(
+    (member) => member.address && member.address === receiver,
+  );
   if (byAddress) {
     return {
       displayName: byAddress.displayName,

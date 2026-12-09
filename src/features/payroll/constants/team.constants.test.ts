@@ -1,23 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
+  getPayrollTeam,
   getPayrollTeamForNetwork,
-  PAYROLL_TEAM,
 } from "@/features/payroll/constants/team.constants";
 
 const signer =
   "GCK27OWIRLRVHGFOOO67SF5NL2LD5WIQSFAT5MMFEF7AGUOREUL7SBSX";
 
+const alberto =
+  "GCRYH6M5YLTGZTCAALJPIJGQZY4Z6XFFUVTINCELQG4OGLADUBTAE3OU";
+const joel =
+  "GA2JZ2QTVBA5D4XARELS5L2LFVMNMR5NOLDKVSE4DNHSYD7X74U4QB2P";
+
 describe("getPayrollTeamForNetwork", () => {
-  it("returns mainnet roster addresses unchanged", () => {
-    expect(getPayrollTeamForNetwork("mainnet", signer)).toEqual(PAYROLL_TEAM);
+  it("returns mainnet roster addresses from env", () => {
+    const team = getPayrollTeamForNetwork("mainnet", signer);
+    expect(team).toEqual(getPayrollTeam());
+    expect(team[0]?.address).toBe(alberto);
+    expect(team[1]?.address).toBe(joel);
   });
 
   it("on testnet replaces every receiver with the connected wallet", () => {
     const team = getPayrollTeamForNetwork("testnet", signer);
-    expect(team).toHaveLength(PAYROLL_TEAM.length);
+    const roster = getPayrollTeam();
+    expect(team).toHaveLength(roster.length);
     expect(team.every((member) => member.address === signer)).toBe(true);
     expect(team.map((member) => member.email)).toEqual(
-      PAYROLL_TEAM.map((member) => member.email),
+      roster.map((member) => member.email),
     );
   });
 

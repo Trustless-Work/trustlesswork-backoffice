@@ -21,6 +21,7 @@ import {
 } from "@/features/payroll/schemas/payroll-run.schema";
 import { getDefaultPayrollFormValues } from "@/features/payroll/utils/payroll-form.helper";
 import {
+  resolvePayrollAdmin,
   resolvePayrollDisputeResolver,
   toPayrollDeployPayload,
 } from "@/features/payroll/utils/payroll-payload.helper";
@@ -76,6 +77,24 @@ export function usePayrollRunForm(options?: UsePayrollRunFormOptions) {
     if (!disputeResolver) {
       toast.error(
         "Payroll dispute resolver is not configured (NEXT_PUBLIC_PAYROLL_DISPUTE_RESOLVER).",
+      );
+      return;
+    }
+
+    const adminAddress = resolvePayrollAdmin(currentNetwork);
+    if (!adminAddress) {
+      toast.error(
+        "Payroll admin is not configured (NEXT_PUBLIC_PAYROLL_ADMIN).",
+      );
+      return;
+    }
+
+    if (
+      currentNetwork === "mainnet" &&
+      values.members.some((member) => member.include && !member.address.trim())
+    ) {
+      toast.error(
+        "Payroll team addresses are not configured (NEXT_PUBLIC_PAYROLL_*_ADDRESS).",
       );
       return;
     }

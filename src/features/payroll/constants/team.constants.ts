@@ -1,12 +1,11 @@
 import type { NetworkType } from "@/types/network.entity";
-import {
-  TEMPLATE_ADMIN,
-} from "@/features/escrows/utils/create-escrow-form.helper";
+import { TEMPLATE_ADMIN } from "@/features/escrows/utils/create-escrow-form.helper";
+import { clientEnv } from "@/lib/env";
 
 export type PayrollTeamMember = {
   readonly email: string;
   readonly displayName: string;
-  /** Mainnet Stellar public key (testnet overrides via getPayrollTeamForNetwork). */
+  /** Mainnet Stellar public key from env (testnet overrides via getPayrollTeamForNetwork). */
   readonly address: string;
   /** Salary amount in USDC (a separate 1 USDC test milestone is added at deploy). */
   readonly defaultAmount: number;
@@ -14,54 +13,74 @@ export type PayrollTeamMember = {
 
 export const PAYROLL_ALBERTO_EMAIL = "alberto@trustlesswork.com";
 
+type PayrollTeamMemberMeta = {
+  readonly email: string;
+  readonly displayName: string;
+  readonly defaultAmount: number;
+  readonly resolveAddress: () => string | undefined;
+};
+
 /**
- * Trustless Work payroll roster (mainnet addresses).
+ * Trustless Work payroll roster metadata.
+ * Addresses come from `NEXT_PUBLIC_PAYROLL_*_ADDRESS` env vars.
  * Milestone receiver order: Alberto → Joel → Caleb → Armando.
  * On testnet, receivers are replaced with the connected wallet (escrow template pattern).
  */
-export const PAYROLL_TEAM: readonly PayrollTeamMember[] = [
+const PAYROLL_TEAM_META: readonly PayrollTeamMemberMeta[] = [
   {
     email: PAYROLL_ALBERTO_EMAIL,
     displayName: "Alberto",
-    address: "GCRYH6M5YLTGZTCAALJPIJGQZY4Z6XFFUVTINCELQG4OGLADUBTAE3OU",
     defaultAmount: 1249,
+    resolveAddress: () => clientEnv.payroll.albertoAddress,
   },
   {
     email: "joel@trustlesswork.com",
     displayName: "Joel",
-    address: "GA2JZ2QTVBA5D4XARELS5L2LFVMNMR5NOLDKVSE4DNHSYD7X74U4QB2P",
     defaultAmount: 1249,
+    resolveAddress: () => clientEnv.payroll.joelAddress,
   },
   {
     email: "caleb@trustlesswork.com",
     displayName: "Caleb",
-    address: "GDLFM5N7NHETROARF247NIIEHMDMQVY77WK7GEHJX36CF5AATPV3DEVV",
     defaultAmount: 1249,
+    resolveAddress: () => clientEnv.payroll.calebAddress,
   },
   {
     email: "armando@trustlesswork.com",
     displayName: "Armando",
-    address: "GDF4ETNBEJDQ3JGCL7FJP2XU533PZDVHVNWVJ3K7M2KKZOJJYC2SXK7T",
     defaultAmount: 1249,
+    resolveAddress: () => clientEnv.payroll.armandoAddress,
   },
 ] as const;
 
+/** Mainnet roster resolved from client env (empty address if unset). */
+export function getPayrollTeam(): readonly PayrollTeamMember[] {
+  return PAYROLL_TEAM_META.map((member) => ({
+    email: member.email,
+    displayName: member.displayName,
+    defaultAmount: member.defaultAmount,
+    address: member.resolveAddress()?.trim() ?? "",
+  }));
+}
+
 /**
  * Roster for the active network.
- * - mainnet → addresses from {@link PAYROLL_TEAM}
+ * - mainnet → addresses from env via {@link getPayrollTeam}
  * - testnet → same people, every receiver = connected wallet (create-escrow template)
  */
 export function getPayrollTeamForNetwork(
   network: NetworkType,
   signerAddress: string | null | undefined,
 ): readonly PayrollTeamMember[] {
+  const team = getPayrollTeam();
+
   if (network === "mainnet") {
-    return PAYROLL_TEAM;
+    return team;
   }
 
   const address = signerAddress?.trim() || TEMPLATE_ADMIN;
 
-  return PAYROLL_TEAM.map((member) => ({
+  return team.map((member) => ({
     ...member,
     address,
   }));

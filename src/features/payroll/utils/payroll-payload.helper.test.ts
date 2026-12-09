@@ -9,6 +9,8 @@ const signer =
   "GCK27OWIRLRVHGFOOO67SF5NL2LD5WIQSFAT5MMFEF7AGUOREUL7SBSX";
 const disputeResolver =
   "GCWTL5XN22BWFB6QSF4SKYKFQP3G3KTEHUFK7HR7CGRQJFVCO2WVXVLE";
+const admin =
+  "GDKCIKFHX7YTANNRU6NJWRF3KCB26DBPJTNXRP32AQS2CXMTUX57YFF4";
 
 const alberto =
   "GCK27OWIRLRVHGFOOO67SF5NL2LD5WIQSFAT5MMFEF7AGUOREUL7SBSX";
@@ -61,7 +63,7 @@ describe("payroll-payload.helper", () => {
     expect(payload.roles.releaseSigners).toEqual([alberto]);
     expect(payload.roles.serviceProviders).toEqual([alberto]);
     expect(payload.roles.platform).toBe(alberto);
-    expect(payload.roles.admin).toBe(alberto);
+    expect(payload.roles.admin).toBe(admin);
     expect(payload.roles.disputeResolvers).toEqual([disputeResolver]);
     expect(payload.roles.observers).toEqual([]);
     expect(payload.milestones).toHaveLength(4);

@@ -23,7 +23,7 @@ import { clientEnv } from "@/lib/env";
 import type { NetworkType } from "@/types/network.entity";
 
 type PayrollRolesOptions = {
-  readonly adminAddress?: string;
+  readonly adminAddress: string;
 };
 
 export function resolvePayrollDisputeResolver(
@@ -36,10 +36,20 @@ export function resolvePayrollDisputeResolver(
   return clientEnv.payroll.disputeResolver;
 }
 
+export function resolvePayrollAdmin(
+  network: NetworkType = getStoredNetwork(),
+): string | undefined {
+  if (network === "testnet") {
+    return TEMPLATE_ADMIN;
+  }
+
+  return clientEnv.payroll.admin;
+}
+
 export function buildPayrollRoles(
   included: PayrollRunFormData["members"],
   disputeResolver: string,
-  options: PayrollRolesOptions = {},
+  options: PayrollRolesOptions,
 ): DeployMultiReleaseEscrowPayload["roles"] {
   const addresses = included.map((member) => member.address);
   const alberto =
@@ -56,7 +66,7 @@ export function buildPayrollRoles(
     platform: alberto,
     releaseSigners: [alberto],
     disputeResolvers: [disputeResolver],
-    admin: options.adminAddress ?? alberto,
+    admin: options.adminAddress,
     observers: [],
   };
 }
@@ -75,6 +85,15 @@ export function toPayrollDeployPayload(
       network === "mainnet"
         ? "Payroll dispute resolver is not configured (NEXT_PUBLIC_PAYROLL_DISPUTE_RESOLVER)."
         : "Payroll dispute resolver is missing for testnet.",
+    );
+  }
+
+  const adminAddress = resolvePayrollAdmin(network);
+  if (!adminAddress) {
+    throw new Error(
+      network === "mainnet"
+        ? "Payroll admin is not configured (NEXT_PUBLIC_PAYROLL_ADMIN)."
+        : "Payroll admin is missing for testnet.",
     );
   }
 
@@ -117,7 +136,7 @@ export function toPayrollDeployPayload(
     description: buildPayrollDescription(period),
     platformFee: PAYROLL_PLATFORM_FEE,
     roles: buildPayrollRoles(included, resolvedDisputeResolver, {
-      adminAddress: network === "testnet" ? TEMPLATE_ADMIN : undefined,
+      adminAddress,
     }),
     milestones,
     trustline: {
