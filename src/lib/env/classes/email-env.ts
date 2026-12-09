@@ -10,7 +10,7 @@ export class EmailEnv {
   get resendFromEmail(): string {
     return (
       this.config.RESEND_FROM_EMAIL?.trim() ||
-      "Trustless Work <onboarding@resend.dev>"
+      "Trustless Work <team@trustlesswork.com>"
     );
   }
 
