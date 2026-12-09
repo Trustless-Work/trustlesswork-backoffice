@@ -141,12 +141,6 @@ export function hasEscrowDispute(escrow: StoredEscrow): boolean {
   );
 }
 
-export function hasMilestonePassedThroughDispute(
-  milestone: EscrowMilestone,
-): boolean {
-  return isMilestoneDisputed(milestone) || isMilestoneDisputeResolved(milestone);
-}
-
 export function isMilestoneTerminal(milestone: EscrowMilestone): boolean {
   return isMilestoneReleased(milestone) || isMilestoneDisputeResolved(milestone);
 }

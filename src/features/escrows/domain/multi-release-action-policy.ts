@@ -3,7 +3,6 @@ import type { EscrowRoleContext } from "@/features/escrows/domain/escrow-role-co
 import type { StoredMultiReleaseEscrow } from "@/features/escrows/types/escrow.types";
 import type { MultiReleaseMilestone } from "@trustless-work/escrow";
 import {
-  hasMilestonePassedThroughDispute,
   isMilestoneApproved,
   isMilestoneDisputed,
   isMilestoneDisputeResolved,
@@ -45,14 +44,6 @@ export class MultiReleaseActionPolicy extends EscrowActionPolicy {
     }
 
     if (this.multiEscrow.milestones.length === 0) {
-      return false;
-    }
-
-    const anyPassedThroughDispute = this.multiEscrow.milestones.some(
-      (milestone) => hasMilestonePassedThroughDispute(milestone),
-    );
-
-    if (!anyPassedThroughDispute) {
       return false;
     }
 

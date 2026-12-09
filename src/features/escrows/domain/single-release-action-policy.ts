@@ -36,10 +36,7 @@ export class SingleReleaseActionPolicy extends EscrowActionPolicy {
       return false;
     }
 
-    const passedThroughDispute = this.isDisputed() || this.isDisputeResolved();
-    const isTerminal = this.isReleased() || this.isDisputeResolved();
-
-    return passedThroughDispute && isTerminal;
+    return this.isReleased() || this.isDisputeResolved();
   }
 
   canReleaseEscrow(): boolean {

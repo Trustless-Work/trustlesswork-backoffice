@@ -213,6 +213,86 @@ describe("createEscrowActionPolicy role gating", () => {
     ).toBe(false);
   });
 
+  it("shows single-release withdraw after a release with no dispute", () => {
+    const released = createSingleEscrow({ balance: 10, released: true });
+    const empty = createSingleEscrow({ balance: 0, released: true });
+    const openDispute = createSingleEscrow({
+      balance: 10,
+      dispute: { isDisputed: true, reason: "late", resolved: false },
+    });
+
+    expect(
+      createEscrowActionPolicy(
+        released,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(true);
+    expect(
+      createEscrowActionPolicy(
+        empty,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(false);
+    expect(
+      createEscrowActionPolicy(
+        openDispute,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(false);
+  });
+
+  it("shows multi-release withdraw once every milestone is released or resolved", () => {
+    const milestone = {
+      ...approvedMilestone(),
+      amount: 50,
+      receiver: RECEIVER,
+    };
+    const allReleased = createMultiEscrow({
+      balance: 10,
+      milestones: [
+        { ...milestone, released: true },
+        { ...milestone, description: "Milestone 2", released: true },
+      ],
+    });
+    const releasedAndResolved = createMultiEscrow({
+      balance: 10,
+      milestones: [
+        { ...milestone, released: true },
+        {
+          ...milestone,
+          description: "Milestone 2",
+          dispute: { isDisputed: false, resolved: true, reason: "" },
+        },
+      ],
+    });
+    const onePending = createMultiEscrow({
+      balance: 10,
+      milestones: [
+        { ...milestone, released: true },
+        { ...milestone, description: "Milestone 2" },
+      ],
+    });
+
+    expect(
+      createEscrowActionPolicy(
+        allReleased,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(true);
+    expect(
+      createEscrowActionPolicy(
+        releasedAndResolved,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(true);
+    expect(
+      createEscrowActionPolicy(
+        onePending,
+        DISPUTE_RESOLVER,
+      ).canWithdrawRemainingFunds(),
+    ).toBe(false);
+  });
+
   it("shows update and manage milestones only for admin", () => {
     const escrow = createSingleEscrow({ balance: 0 });
 
