@@ -31,6 +31,11 @@ import {
   formatPayrollPeriodLabel,
   parsePayrollPeriod,
 } from "@/features/payroll/utils/payroll-naming.helper";
+import {
+  getPayrollRunStatus,
+  getPayrollRunStatusBadgeVariant,
+  getPayrollRunStatusLabel,
+} from "@/features/payroll/utils/payroll-status.helper";
 
 type PayrollRunDetailProps = {
   contractId: string;
@@ -150,7 +155,11 @@ export const PayrollRunDetail = ({ contractId }: PayrollRunDetailProps) => {
     ? formatPayrollPeriodLabel(period)
     : escrow.title;
   const total = detail?.amount ?? null;
-  const isFunded = escrow.balance > 0;
+  const runStatus = getPayrollRunStatus({
+    balance: escrow.balance,
+    escrow,
+  });
+  const isFunded = runStatus === "funded";
   const payrollRows = isStoredMultiReleaseEscrow(escrow)
     ? mapMilestonesToPayrollRows(escrow.milestones)
     : [];
@@ -196,8 +205,8 @@ export const PayrollRunDetail = ({ contractId }: PayrollRunDetailProps) => {
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={isFunded ? "secondary" : "outline"}>
-                  {isFunded ? "Funded" : "Unfunded"}
+                <Badge variant={getPayrollRunStatusBadgeVariant(runStatus)}>
+                  {getPayrollRunStatusLabel(runStatus)}
                 </Badge>
                 <PayrollExplorerLinks contractId={escrow.contractId} />
               </div>
@@ -241,7 +250,7 @@ export const PayrollRunDetail = ({ contractId }: PayrollRunDetailProps) => {
                   className="min-w-0 flex-1"
                 />
                 <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-stretch">
-                  {!isFunded && !showShare ? (
+                  {runStatus === "unfunded" && !showShare ? (
                     <PayrollFundAction
                       escrow={escrow}
                       className={fieldHeightActionClassName}

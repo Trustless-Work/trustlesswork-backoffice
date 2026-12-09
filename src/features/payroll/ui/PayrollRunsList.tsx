@@ -19,6 +19,11 @@ import {
   formatPayrollPeriodLabel,
   parsePayrollPeriod,
 } from "@/features/payroll/utils/payroll-naming.helper";
+import {
+  getPayrollRunStatus,
+  getPayrollRunStatusBadgeVariant,
+  getPayrollRunStatusLabel,
+} from "@/features/payroll/utils/payroll-status.helper";
 
 type PayrollRunsListProps = {
   runs: EscrowListItem[];
@@ -35,10 +40,16 @@ function getRunLabel(run: EscrowListItem): string {
 }
 
 function getFundingBadge(run: EscrowListItem) {
-  if (run.balance > 0) {
-    return <Badge variant="secondary">Funded</Badge>;
-  }
-  return <Badge variant="outline">Unfunded</Badge>;
+  const status = getPayrollRunStatus({
+    balance: run.balance,
+    escrow: run.stored,
+  });
+
+  return (
+    <Badge variant={getPayrollRunStatusBadgeVariant(status)}>
+      {getPayrollRunStatusLabel(status)}
+    </Badge>
+  );
 }
 
 const AmountTile = ({
