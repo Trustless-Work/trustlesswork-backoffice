@@ -45,8 +45,8 @@ importers:
         specifier: ^1.2.5
         version: 1.2.5
       '@trustless-work/escrow':
-        specifier: 5.0.0-beta.0
-        version: 5.0.0-beta.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: 5.0.0-beta.4
+        version: 5.0.0-beta.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@visx/curve':
         specifier: 4.0.1-alpha.0
         version: 4.0.1-alpha.0
@@ -2877,8 +2877,8 @@ packages:
     engines: {node: '>=18.17'}
     hasBin: true
 
-  '@trustless-work/escrow@5.0.0-beta.0':
-    resolution: {integrity: sha512-9i+28i+2SjEHtpmrY7CakEcS95IiojqeVAU5duocVYXMB5g4axZhdimQsqFAWGuDycTiBF0hcRtX4WPi2TFJyw==}
+  '@trustless-work/escrow@5.0.0-beta.4':
+    resolution: {integrity: sha512-tCbMSlDu6BJaAfxh8Set70il6gtodQIRBG+dakd9OAfnDZqFWGoKA4L9YoTyflLlecVOZ/uSTKG3xdcd85yqtA==}
     peerDependencies:
       react: '>=18.0.0 <20.0.0'
       react-dom: '>=18.0.0 <20.0.0'
@@ -10586,7 +10586,7 @@ snapshots:
 
   '@trustless-work/blocks@1.2.5': {}
 
-  '@trustless-work/escrow@5.0.0-beta.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@trustless-work/escrow@5.0.0-beta.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       axios: 1.18.1
       react: 19.2.4

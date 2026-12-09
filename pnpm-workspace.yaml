@@ -15,4 +15,4 @@ allowBuilds:
   utf-8-validate: true
 
 minimumReleaseAgeExclude:
-  - '@trustless-work/escrow@5.0.0-beta.0'
+  - '@trustless-work/escrow@5.0.0-beta.0 || 5.0.0-beta.4'
