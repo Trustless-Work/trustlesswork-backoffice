@@ -23,6 +23,10 @@ export const serverEnvSchema = createEnv({
         /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/,
         "ADMIN_ALLOWED_EMAIL_DOMAIN must be a bare lowercase domain (e.g. trustlesswork.com), without a leading @",
       ),
+    // Optional until Resend domain is verified; payroll notify returns 503 if missing.
+    RESEND_API_KEY: z.string().min(1).optional(),
+    RESEND_FROM_EMAIL: z.string().min(3).optional(),
+    RESEND_PAYROLL_PAYMENT_TEMPLATE_ID: z.string().min(1).optional(),
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
@@ -40,6 +44,10 @@ export const serverEnvSchema = createEnv({
     PAYROLL_API_KEY: process.env.PAYROLL_API_KEY,
     PAYROLL_API_KEY_MAINNET: process.env.PAYROLL_API_KEY_MAINNET,
     ADMIN_ALLOWED_EMAIL_DOMAIN: process.env.ADMIN_ALLOWED_EMAIL_DOMAIN,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+    RESEND_PAYROLL_PAYMENT_TEMPLATE_ID:
+      process.env.RESEND_PAYROLL_PAYMENT_TEMPLATE_ID,
     NODE_ENV: process.env.NODE_ENV,
   },
   emptyStringAsUndefined: true,
