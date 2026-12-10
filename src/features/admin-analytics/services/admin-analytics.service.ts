@@ -85,9 +85,9 @@ export const adminAnalyticsService = {
     range: AnalyticsRange,
     query: RevenueEventsQuery,
   ): Promise<RevenueEventsResponse> {
-    const bounds = getUtcRangeBounds(range);
-    const from = query.from ?? bounds.from;
-    const to = query.to ?? bounds.to;
+    const bounds = query.allTime ? {} : getUtcRangeBounds(range);
+    const from = query.allTime ? undefined : (query.from ?? bounds.from);
+    const to = query.allTime ? undefined : (query.to ?? bounds.to);
     const { data } = await adminHttp.get<unknown>(
       `${ANALYTICS_BASE}/revenue/events`,
       {

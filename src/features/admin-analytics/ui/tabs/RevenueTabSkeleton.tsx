@@ -6,26 +6,17 @@ import {
 } from "@/components/dashboard/dashboard-card";
 import { AnalyticsSectionSkeleton } from "@/features/admin-analytics/ui/AnalyticsSectionSkeleton";
 import { RevenueEventsTableSkeleton } from "@/features/admin-analytics/ui/RevenueEventsTableSkeleton";
+import { RevenueTokenTotalsBoardSkeleton } from "@/features/admin-analytics/ui/revenue/RevenueTokenTotalsBoardSkeleton";
 
 const ChartRegionSkeleton = ({ className }: { className?: string }) => (
   <Skeleton className={cn("w-full rounded-lg", className)} />
 );
 
-const STAT_CARD_SKELETONS = [
-  { titleWidth: "w-20", withAssetIcon: true, hintWidth: "w-24" },
-  { titleWidth: "w-20", withAssetIcon: true, hintWidth: "w-24" },
-  { titleWidth: "w-16", withAssetIcon: true, hintWidth: "w-24" },
-  { titleWidth: "w-32", withAssetIcon: false, hintWidth: "w-28" },
-  { titleWidth: "w-28", withAssetIcon: false, hintWidth: "w-28" },
-] as const;
-
-const StatCardSkeleton = ({
+const MetaStatCardSkeleton = ({
   titleWidth,
-  withAssetIcon,
   hintWidth,
 }: {
   titleWidth: string;
-  withAssetIcon: boolean;
   hintWidth: string;
 }) => (
   <DashboardCard className="group">
@@ -40,14 +31,7 @@ const StatCardSkeleton = ({
 
     <div className="flex min-w-0 flex-col justify-center gap-2">
       <Skeleton className={cn("h-3", titleWidth)} />
-      {withAssetIcon ? (
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-7 shrink-0 rounded-full" />
-          <Skeleton className="h-8 w-24" />
-        </div>
-      ) : (
-        <Skeleton className="h-8 w-16" />
-      )}
+      <Skeleton className="h-8 w-16" />
     </div>
 
     <div className="flex flex-wrap items-center gap-1 text-xs">
@@ -57,14 +41,36 @@ const StatCardSkeleton = ({
   </DashboardCard>
 );
 
-export const RevenueTabSkeleton = () => (
+const TokenTotalsSectionSkeleton = () => (
+  <DashboardCard className="gap-4">
+    <Skeleton className="h-3 w-40" />
+    <RevenueTokenTotalsBoardSkeleton />
+  </DashboardCard>
+);
+
+type RevenueTabSkeletonProps = {
+  /** When true, mirrors the sticky all-time section shown for ranged presets. */
+  showAllTimeSection?: boolean;
+};
+
+export const RevenueTabSkeleton = ({
+  showAllTimeSection = false,
+}: RevenueTabSkeletonProps) => (
   <div className="flex flex-col gap-8 md:gap-10">
+    {showAllTimeSection ? (
+      <AnalyticsSectionSkeleton descriptionWidth="w-96" titleWidth="w-36">
+        <TokenTotalsSectionSkeleton />
+      </AnalyticsSectionSkeleton>
+    ) : null}
+
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[.6fr_.4fr] lg:gap-6 xl:gap-8">
       <AnalyticsSectionSkeleton>
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          {STAT_CARD_SKELETONS.map((stat, index) => (
-            <StatCardSkeleton key={index} {...stat} />
-          ))}
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2">
+            <MetaStatCardSkeleton hintWidth="w-28" titleWidth="w-32" />
+            <MetaStatCardSkeleton hintWidth="w-28" titleWidth="w-28" />
+          </div>
+          <TokenTotalsSectionSkeleton />
         </div>
       </AnalyticsSectionSkeleton>
 

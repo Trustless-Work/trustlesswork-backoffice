@@ -4,15 +4,17 @@ import {
   buildCategoryBreakdown,
   buildCategoryLineSeries,
   buildRevenueChartSeries,
-  buildRevenueStatSummaries,
+  formatEscrowCountLabel,
   formatFeeBpsPercent,
   groupRevenueByToken,
+  hasUnresolvedTokenTotals,
   isUsdtRevenueAsset,
   resolveAssetSymbol,
 } from "@/features/admin-analytics/utils/revenue.util";
 import type {
   RevenueBucket,
   RevenueEvent,
+  RevenueTokenTotal,
 } from "@/features/admin-analytics/types/analytics.types";
 
 const usdcAsset = {
@@ -141,121 +143,6 @@ describe("buildCategoryBreakdown", () => {
   });
 });
 
-describe("buildRevenueStatSummaries", () => {
-  it("groups fees into USDC, USDT, XLM, and other trustline buckets", () => {
-    const mixedBuckets: RevenueBucket[] = [
-      ...buckets,
-      {
-        period: "2026-08",
-        month: "2026-08",
-        asset: {
-          address: "native",
-          symbol: "native",
-          decimals: 7,
-          resolved: true,
-        },
-        category: "released",
-        releasedAmount: "100",
-        feeAmount: "2",
-        escrowCount: 1,
-      },
-      {
-        period: "2026-08",
-        month: "2026-08",
-        asset: {
-          address: "CUSDTCONTRACTADDRESS000000000000000000000000000000000",
-          symbol: "USDT0",
-          decimals: 7,
-          resolved: true,
-        },
-        category: "released",
-        releasedAmount: "80",
-        feeAmount: "1.2",
-        escrowCount: 1,
-      },
-      {
-        period: "2026-08",
-        month: "2026-08",
-        asset: {
-          address: "CABC1234567890",
-          symbol: "BRL",
-          decimals: 7,
-          resolved: true,
-        },
-        category: "released",
-        releasedAmount: "50",
-        feeAmount: "0.5",
-        escrowCount: 1,
-      },
-      {
-        period: "2026-08",
-        month: "2026-08",
-        asset: {
-          address: "CDEF9876543210",
-          symbol: "EURC",
-          decimals: 7,
-          resolved: false,
-        },
-        category: "resolved",
-        releasedAmount: "20",
-        feeAmount: "0.2",
-        escrowCount: 1,
-      },
-    ];
-
-    const summaries = buildRevenueStatSummaries(mixedBuckets);
-
-    expect(summaries).toHaveLength(4);
-    expect(summaries[0]).toMatchObject({
-      key: "usdc",
-      label: "USDC fees",
-      totalFee: "5.1",
-    });
-    expect(summaries[1]).toMatchObject({
-      key: "usdt",
-      label: "USDT fees",
-      totalFee: "1.2",
-    });
-    expect(summaries[2]).toMatchObject({
-      key: "xlm",
-      label: "XLM fees",
-      totalFee: "2",
-    });
-    expect(summaries[3]).toMatchObject({
-      key: "other",
-      label: "Other trustline fees",
-      totalFee: "0.7",
-      resolved: false,
-    });
-  });
-
-  it("always shows USDC, USDT, and XLM at zero when they have no fees", () => {
-    const summaries = buildRevenueStatSummaries(buckets);
-
-    expect(summaries.map((summary) => summary.key)).toEqual([
-      "usdc",
-      "usdt",
-      "xlm",
-    ]);
-    expect(summaries[0]).toMatchObject({
-      key: "usdc",
-      totalFee: "5.1",
-    });
-    expect(summaries[1]).toMatchObject({
-      key: "usdt",
-      label: "USDT fees",
-      totalFee: "0",
-      displayAsset: { symbol: "USDT0" },
-    });
-    expect(summaries[2]).toMatchObject({
-      key: "xlm",
-      label: "XLM fees",
-      totalFee: "0",
-      displayAsset: { symbol: "XLM" },
-    });
-  });
-});
-
 describe("formatFeeBpsPercent", () => {
   it("converts basis points to a human percent", () => {
     expect(formatFeeBpsPercent(30)).toBe("0.3%");
@@ -286,5 +173,50 @@ describe("attributingEvents", () => {
     ];
     expect(attributingEvents(events)).toHaveLength(1);
     expect(attributingEvents(events)[0]?.attributesRevenue).toBe(true);
+  });
+});
+
+describe("hasUnresolvedTokenTotals", () => {
+  it("returns true when any token metadata is unresolved", () => {
+    const totals: RevenueTokenTotal[] = [
+      {
+        asset: usdcAsset,
+        escrowCount: 1,
+        releasedAmount: "10",
+        feeAmount: "0.03",
+      },
+      {
+        asset: {
+          address: "CUNKNOWNTOKEN000000000000000000000000000000000000",
+          symbol: null,
+          decimals: 7,
+          resolved: false,
+        },
+        escrowCount: 2,
+        releasedAmount: "1",
+        feeAmount: "0.003",
+      },
+    ];
+    expect(hasUnresolvedTokenTotals(totals)).toBe(true);
+  });
+
+  it("returns false when every token is resolved", () => {
+    const totals: RevenueTokenTotal[] = [
+      {
+        asset: usdcAsset,
+        escrowCount: 1,
+        releasedAmount: "10",
+        feeAmount: "0.03",
+      },
+    ];
+    expect(hasUnresolvedTokenTotals(totals)).toBe(false);
+  });
+});
+
+describe("formatEscrowCountLabel", () => {
+  it("pluralizes escrow counts", () => {
+    expect(formatEscrowCountLabel(1)).toBe("1 escrow");
+    expect(formatEscrowCountLabel(0)).toBe("0 escrows");
+    expect(formatEscrowCountLabel(12)).toBe("12 escrows");
   });
 });

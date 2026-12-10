@@ -115,12 +115,21 @@ export const revenueEventsPaginationSchema = z.object({
   total: z.number(),
 });
 
+/** Per-token aggregates over the full filtered dataset (not the page). */
+export const revenueTokenTotalSchema = z.object({
+  asset: revenueAssetSchema,
+  escrowCount: z.number(),
+  releasedAmount: z.string(),
+  feeAmount: z.string(),
+});
+
 export const revenueEventsResponseSchema = z.object({
   network: z.string(),
   feeBps: z.number(),
   data: z.array(revenueEventSchema),
   pagination: revenueEventsPaginationSchema,
   escrowTotal: z.number(),
+  totals: z.array(revenueTokenTotalSchema),
   topOrganizations: z.array(topOrganizationSchema),
 });
 

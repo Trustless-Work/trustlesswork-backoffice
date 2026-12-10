@@ -124,6 +124,30 @@ describe("revenueEventsResponseSchema", () => {
       ],
       pagination: { limit: 50, offset: 0, total: 41 },
       escrowTotal: 12,
+      totals: [
+        {
+          asset: {
+            address: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            symbol: "USDC",
+            decimals: 7,
+            resolved: true,
+          },
+          escrowCount: 290,
+          releasedAmount: "7075568.9999989",
+          feeAmount: "21226.7069999",
+        },
+        {
+          asset: {
+            address: "UNKNOWNTOKENADDRESS000000000000000000000000000000",
+            symbol: null,
+            decimals: 7,
+            resolved: false,
+          },
+          escrowCount: 2,
+          releasedAmount: "10.0",
+          feeAmount: "0.03",
+        },
+      ],
       topOrganizations: [
         {
           organization: { id: "12", name: "Acme Marketplace", archived: false },
@@ -143,6 +167,35 @@ describe("revenueEventsResponseSchema", () => {
           ],
         },
       ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.totals).toHaveLength(2);
+      expect(result.data.totals[0]?.feeAmount).toBe("21226.7069999");
+    }
+  });
+
+  it("rejects responses without totals", () => {
+    const result = revenueEventsResponseSchema.safeParse({
+      network: "testnet",
+      feeBps: 30,
+      data: [],
+      pagination: { limit: 50, offset: 0, total: 0 },
+      escrowTotal: 0,
+      topOrganizations: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts empty totals", () => {
+    const result = revenueEventsResponseSchema.safeParse({
+      network: "testnet",
+      feeBps: 30,
+      data: [],
+      pagination: { limit: 1, offset: 0, total: 0 },
+      escrowTotal: 0,
+      totals: [],
+      topOrganizations: [],
     });
     expect(result.success).toBe(true);
   });

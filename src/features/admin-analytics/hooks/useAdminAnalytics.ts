@@ -90,12 +90,13 @@ export function useRevenueByToken(range: AnalyticsRange) {
 export function useRevenueEvents(
   range: AnalyticsRange,
   query: RevenueEventsQuery,
+  options?: { readonly enabled?: boolean },
 ) {
   const eventsQuery = useQuery({
     queryKey: adminAnalyticsQueryKey(
       "revenue-events",
       networkQueryKey(),
-      rangeQueryKey(range),
+      query.allTime ? "all-time" : rangeQueryKey(range),
       query.limit,
       query.offset,
       query.eventType ?? "all",
@@ -103,8 +104,10 @@ export function useRevenueEvents(
       query.order ?? "desc",
       query.search ?? "",
       query.asset ?? "all",
+      query.allTime ? "allTime" : "ranged",
     ),
     queryFn: () => adminAnalyticsService.getRevenueEvents(range, query),
+    enabled: options?.enabled ?? true,
     ...sharedQueryOptions,
   });
 

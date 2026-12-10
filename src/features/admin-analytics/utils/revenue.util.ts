@@ -11,22 +11,13 @@ import type {
   RevenueCategory,
   RevenueEvent,
   RevenueEventType,
+  RevenueTokenTotal,
 } from "@/features/admin-analytics/types/analytics.types";
 
 export const KNOWN_USDC_CONTRACT_IDS = new Set([
   "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
   "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
 ]);
-
-export type RevenueStatGroup = "usdc" | "usdt" | "xlm" | "other";
-
-export type RevenueStatSummary = {
-  key: RevenueStatGroup;
-  label: string;
-  totalFee: string;
-  resolved: boolean;
-  displayAsset: RevenueAsset | null;
-};
 
 export type TokenSummary = {
   address: string;
@@ -94,104 +85,11 @@ export function isXlmRevenueAsset(asset: RevenueAsset): boolean {
   return isXlmSymbol(resolveAssetSymbol(asset));
 }
 
-export function classifyRevenueStatGroup(asset: RevenueAsset): RevenueStatGroup {
-  if (isUsdcRevenueAsset(asset)) {
-    return "usdc";
-  }
-
-  if (isUsdtRevenueAsset(asset)) {
-    return "usdt";
-  }
-
-  if (isXlmRevenueAsset(asset)) {
-    return "xlm";
-  }
-
-  return "other";
-}
-
-const REVENUE_STAT_GROUP_LABELS: Record<RevenueStatGroup, string> = {
-  usdc: "USDC fees",
-  usdt: "USDT fees",
-  xlm: "XLM fees",
-  other: "Other trustline fees",
-};
-
-const REVENUE_STAT_GROUP_ORDER = ["usdc", "usdt", "xlm", "other"] as const;
-
-const BRANDED_STAT_PLACEHOLDERS: Record<
-  Exclude<RevenueStatGroup, "other">,
-  RevenueAsset
-> = {
-  usdc: {
-    address: "USDC",
-    symbol: "USDC",
-    decimals: 7,
-    resolved: true,
-  },
-  usdt: {
-    address: "USDT0",
-    symbol: "USDT0",
-    decimals: 7,
-    resolved: true,
-  },
-  xlm: {
-    address: "native",
-    symbol: "XLM",
-    decimals: 7,
-    resolved: true,
-  },
-};
-
 export function formatFeeBpsPercent(feeBps: number): string {
   const percent = feeBps / 100;
   const fractionDigits =
     percent % 1 === 0 ? 0 : (percent * 10) % 1 === 0 ? 1 : 2;
   return formatPercent(percent, fractionDigits);
-}
-
-export function buildRevenueStatSummaries(
-  buckets: readonly RevenueBucket[],
-): RevenueStatSummary[] {
-  const groups: Record<
-    RevenueStatGroup,
-    { total: Decimal; resolved: boolean; displayAsset: RevenueAsset | null }
-  > = {
-    usdc: { total: new Decimal(0), resolved: true, displayAsset: null },
-    usdt: { total: new Decimal(0), resolved: true, displayAsset: null },
-    xlm: { total: new Decimal(0), resolved: true, displayAsset: null },
-    other: { total: new Decimal(0), resolved: true, displayAsset: null },
-  };
-
-  for (const bucket of buckets) {
-    const group = classifyRevenueStatGroup(bucket.asset);
-    const entry = groups[group];
-    entry.total = entry.total.plus(bucket.feeAmount);
-
-    if (!bucket.asset.resolved) {
-      entry.resolved = false;
-    }
-
-    entry.displayAsset ??= bucket.asset;
-  }
-
-  return REVENUE_STAT_GROUP_ORDER.map((key) => {
-    const entry = groups[key];
-    const displayAsset =
-      entry.displayAsset ??
-      (key === "other" ? null : BRANDED_STAT_PLACEHOLDERS[key]);
-
-    return {
-      key,
-      label: REVENUE_STAT_GROUP_LABELS[key],
-      totalFee: entry.total.toString(),
-      resolved: entry.resolved,
-      displayAsset,
-    };
-  }).filter(
-    (summary) =>
-      summary.key !== "other" || new Decimal(summary.totalFee).gt(0),
-  );
 }
 
 export function getBucketPeriod(bucket: RevenueBucket): string {
@@ -345,6 +243,16 @@ export function hasUnresolvedAssets(
   buckets: readonly RevenueBucket[],
 ): boolean {
   return buckets.some((bucket) => !bucket.asset.resolved);
+}
+
+export function hasUnresolvedTokenTotals(
+  totals: readonly RevenueTokenTotal[],
+): boolean {
+  return totals.some((total) => !total.asset.resolved);
+}
+
+export function formatEscrowCountLabel(count: number): string {
+  return `${count} ${count === 1 ? "escrow" : "escrows"}`;
 }
 
 export function formatOrganizationName(

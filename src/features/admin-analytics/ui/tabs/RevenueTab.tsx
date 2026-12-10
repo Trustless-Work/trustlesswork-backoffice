@@ -2,16 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Building2Icon,
   ChartColumnIcon,
   ChartPieIcon,
-  GaugeIcon,
+  CoinsIcon,
   ScrollTextIcon,
   SigmaIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ALL_ASSETS_VALUE } from "@/features/admin-analytics/constants/analytics-filters";
-import type { AnalyticsRange } from "@/features/admin-analytics/constants/analytics-range";
+import {
+  isAllTimeRange,
+  type AnalyticsRange,
+} from "@/features/admin-analytics/constants/analytics-range";
 import {
   useEscrowAverages,
   useRevenueByToken,
@@ -22,19 +24,20 @@ import { resolveResponseGranularity } from "@/features/admin-analytics/utils/ana
 import { AnalyticsSection } from "@/features/admin-analytics/ui/AnalyticsSection";
 import { RevenueChartsSection } from "@/features/admin-analytics/ui/revenue/RevenueChartsSection";
 import { RevenueAveragesSection } from "@/features/admin-analytics/ui/revenue/RevenueAveragesSection";
-import { TopOrganizationsCard } from "@/features/admin-analytics/ui/revenue/TopOrganizationsCard";
 import {
   getDefaultVolumeVsFeesAssetKey,
   VolumeVsFeesChart,
 } from "@/features/admin-analytics/ui/revenue/VolumeVsFeesChart";
 import { RevenueLedgerSection } from "@/features/admin-analytics/ui/revenue/RevenueLedgerSection";
-import { RevenueStatsGrid } from "@/features/admin-analytics/ui/revenue/RevenueStatsGrid";
+import { RevenueOverviewSection } from "@/features/admin-analytics/ui/revenue/RevenueOverviewSection";
+import { RevenueTokenTotalsBoard } from "@/features/admin-analytics/ui/revenue/RevenueTokenTotalsBoard";
 import {
   buildCategoryDonutSlices,
   buildCategoryLineSeries,
   buildRevenueChartSeries,
   buildTokenDonutSlices,
   hasUnresolvedAssets,
+  hasUnresolvedTokenTotals,
   resolveAssetSymbol,
 } from "@/features/admin-analytics/utils/revenue.util";
 import type { RevenueFilters } from "@/features/admin-analytics/types/analytics-filters.types";
@@ -59,6 +62,9 @@ type RevenueTabProps = {
 export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
   const [eventsOffset, setEventsOffset] = useState(0);
   const { asset: assetFilter, eventType, order, search, sort } = filters;
+  const isAllTime = isAllTimeRange(range);
+  const selectedAsset =
+    assetFilter === ALL_ASSETS_VALUE ? undefined : assetFilter;
 
   const query = useRevenueByToken(range);
   const volumeQuery = useVolumeVsFees(range);
@@ -70,10 +76,26 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
     sort,
     order,
     search: search || undefined,
-    asset: assetFilter === ALL_ASSETS_VALUE ? undefined : assetFilter,
+    asset: selectedAsset,
   });
+  const allTimeTotalsQuery = useRevenueEvents(
+    range,
+    {
+      limit: 1,
+      offset: 0,
+      allTime: true,
+      eventType,
+      search: search || undefined,
+      asset: selectedAsset,
+    },
+    { enabled: !isAllTime },
+  );
 
   const buckets = useMemo(() => query.data?.data ?? [], [query.data?.data]);
+  const rangeTotals = eventsQuery.data?.totals ?? [];
+  const allTimeTotals = isAllTime
+    ? rangeTotals
+    : (allTimeTotalsQuery.data?.totals ?? []);
   const granularity = resolveResponseGranularity(
     query.data?.granularity,
     range.granularity,
@@ -126,6 +148,12 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
     return preferred ?? getDefaultVolumeVsFeesAssetKey(volumeQuery.data);
   }, [assetFilter, volumeQuery.data]);
 
+  const feeBps = eventsQuery.data?.feeBps ?? query.data?.feeBps;
+  const showUnresolved =
+    hasUnresolvedTokenTotals(rangeTotals) ||
+    hasUnresolvedTokenTotals(allTimeTotals) ||
+    hasUnresolvedAssets(buckets);
+
   useEffect(() => {
     setEventsOffset(0);
   }, [
@@ -139,7 +167,7 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
   ]);
 
   if (query.isPending) {
-    return <RevenueTabSkeleton />;
+    return <RevenueTabSkeleton showAllTimeSection={!isAllTime} />;
   }
 
   const isAllAssets = assetFilter === ALL_ASSETS_VALUE;
@@ -152,37 +180,37 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
         </p>
       ) : null}
 
-      {hasUnresolvedAssets(buckets) ? (
+      {showUnresolved ? (
         <Badge variant="outline">* unresolved token decimals</Badge>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[.6fr_.4fr] lg:gap-6 xl:gap-8">
+      {!isAllTime ? (
         <AnalyticsSection
-          description="Platform fee totals and event volume for the selected range and asset filter."
-          icon={GaugeIcon}
-          title="Overview"
+          description="Canonical platform take across the full history — one figure per token, never summed across assets."
+          icon={CoinsIcon}
+          title="Revenue all time"
         >
-          <RevenueStatsGrid
-            buckets={buckets}
-            eventType={eventType}
-            eventsPending={eventsQuery.isPending}
-            eventsTotal={eventsQuery.data?.pagination.total ?? 0}
-            feeBps={query.data?.feeBps}
+          <RevenueTokenTotalsBoard
+            emptyDescription="No attributed fees across the full history for the current filters."
+            emptyTitle="No all-time revenue"
+            isLoading={allTimeTotalsQuery.isPending}
+            title="Platform fees by token"
+            totals={allTimeTotals}
           />
         </AnalyticsSection>
+      ) : null}
 
-        <AnalyticsSection
-          description="Organizations driving the most revenue."
-          icon={Building2Icon}
-          title="Leaders"
-        >
-          <TopOrganizationsCard
-            isAllAssets={isAllAssets}
-            organizations={eventsQuery.data?.topOrganizations ?? []}
-            selectedAssetAddress={isAllAssets ? null : assetFilter}
-          />
-        </AnalyticsSection>
-      </div>
+      <RevenueOverviewSection
+        eventType={eventType}
+        eventsPending={eventsQuery.isPending}
+        eventsTotal={eventsQuery.data?.pagination.total ?? 0}
+        feeBps={feeBps}
+        isAllAssets={isAllAssets}
+        isAllTime={isAllTime}
+        organizations={eventsQuery.data?.topOrganizations ?? []}
+        rangeTotals={rangeTotals}
+        selectedAssetAddress={isAllAssets ? null : assetFilter}
+      />
 
       <AnalyticsSection
         description="How fees break down by release path, category, and token over time."

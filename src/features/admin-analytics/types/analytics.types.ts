@@ -10,6 +10,7 @@ import type {
   revenueEventSchema,
   revenueEventsResponseSchema,
   revenueEventTypeSchema,
+  revenueTokenTotalSchema,
   topOrganizationAssetSchema,
   topOrganizationSchema,
   seriesGrowthPointSchema,
@@ -33,6 +34,7 @@ export type StatusFunnelResponse = z.infer<typeof statusFunnelResponseSchema>;
 export type DataQualityResponse = z.infer<typeof dataQualityResponseSchema>;
 export type RevenueEvent = z.infer<typeof revenueEventSchema>;
 export type RevenueEventType = z.infer<typeof revenueEventTypeSchema>;
+export type RevenueTokenTotal = z.infer<typeof revenueTokenTotalSchema>;
 export type RevenueEventsResponse = z.infer<typeof revenueEventsResponseSchema>;
 export type TopOrganization = z.infer<typeof topOrganizationSchema>;
 export type TopOrganizationAsset = z.infer<typeof topOrganizationAssetSchema>;
@@ -57,6 +59,11 @@ export type RevenueEventsQuery = {
   readonly offset: number;
   readonly from?: string;
   readonly to?: string;
+  /**
+   * When true, omit `from`/`to` so Core aggregates all-time `totals`
+   * regardless of the analytics range preset.
+   */
+  readonly allTime?: boolean;
   readonly eventType?: RevenueEventType;
   readonly sort?: RevenueEventSort;
   readonly order?: RevenueEventOrder;
