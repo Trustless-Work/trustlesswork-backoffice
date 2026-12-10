@@ -21,6 +21,16 @@ describe("revenueEventOrganizationSchema", () => {
       expect(result.data?.archived).toBe(false);
     }
   });
+
+  it("accepts historical organizations with an empty name", () => {
+    const result = revenueEventOrganizationSchema.safeParse({
+      id: "legacy-platform",
+      name: "",
+      archived: false,
+    });
+
+    expect(result.success).toBe(true);
+  });
 });
 
 describe("seriesGrowthPointSchema", () => {

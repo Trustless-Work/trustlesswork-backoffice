@@ -258,7 +258,11 @@ export function formatEscrowCountLabel(count: number): string {
 export function formatOrganizationName(
   organization: RevenueEvent["organization"],
 ): string {
-  return organization?.name ?? "Unattributed";
+  if (!organization) {
+    return "Unattributed";
+  }
+
+  return organization.name.trim() || "Unnamed organization";
 }
 
 export function formatEventTypeLabel(eventType: RevenueEventType): string {

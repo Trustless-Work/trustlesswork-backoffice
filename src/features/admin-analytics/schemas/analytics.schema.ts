@@ -74,7 +74,8 @@ export const dataQualityResponseSchema = z.object({
 export const revenueEventOrganizationSchema = z
   .object({
     id: z.string().min(1),
-    name: z.string().min(1),
+    /** Historical platform rows may have an empty name; keep revenue parseable. */
+    name: z.string(),
     /** Core may omit this on some analytics payloads (e.g. escrows/top). */
     archived: z.boolean().default(false),
   })

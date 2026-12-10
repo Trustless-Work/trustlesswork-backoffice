@@ -6,6 +6,7 @@ import {
   buildRevenueChartSeries,
   formatEscrowCountLabel,
   formatFeeBpsPercent,
+  formatOrganizationName,
   groupRevenueByToken,
   hasUnresolvedTokenTotals,
   isUsdtRevenueAsset,
@@ -148,6 +149,19 @@ describe("formatFeeBpsPercent", () => {
     expect(formatFeeBpsPercent(30)).toBe("0.3%");
     expect(formatFeeBpsPercent(25)).toBe("0.25%");
     expect(formatFeeBpsPercent(100)).toBe("1%");
+  });
+});
+
+describe("formatOrganizationName", () => {
+  it("uses explicit labels for unattributed and unnamed organizations", () => {
+    expect(formatOrganizationName(null)).toBe("Unattributed");
+    expect(
+      formatOrganizationName({
+        id: "legacy-platform",
+        name: "  ",
+        archived: false,
+      }),
+    ).toBe("Unnamed organization");
   });
 });
 
