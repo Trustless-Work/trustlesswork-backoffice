@@ -26,6 +26,7 @@ import {
 type RevenueTokenTotalsBoardProps = {
   totals: readonly RevenueTokenTotal[];
   isLoading?: boolean;
+  errorMessage?: string | null;
   title?: string;
   emptyTitle?: string;
   emptyDescription?: string;
@@ -34,6 +35,7 @@ type RevenueTokenTotalsBoardProps = {
 export const RevenueTokenTotalsBoard = ({
   totals,
   isLoading = false,
+  errorMessage = null,
   title = "Revenue by token",
   emptyTitle = "No revenue yet",
   emptyDescription = "Attributed platform fees will appear here once escrows release.",
@@ -43,6 +45,15 @@ export const RevenueTokenTotalsBoard = ({
       <DashboardCard className="gap-4">
         <DashboardCardTitle>{title}</DashboardCardTitle>
         <RevenueTokenTotalsBoardSkeleton />
+      </DashboardCard>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <DashboardCard className="gap-4">
+        <DashboardCardTitle>{title}</DashboardCardTitle>
+        <p className="text-pretty text-muted-foreground text-sm">{errorMessage}</p>
       </DashboardCard>
     );
   }

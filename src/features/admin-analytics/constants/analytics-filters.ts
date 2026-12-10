@@ -12,8 +12,8 @@ import type {
 export const ALL_ASSETS_VALUE = "__all__";
 export const ALL_EVENT_TYPES_VALUE = "all";
 
-export const DEFAULT_REVENUE_ASSET_ADDRESS =
-  "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+/** Default revenue ledger asset filter — all tokens (never a network-specific C…). */
+export const DEFAULT_REVENUE_ASSET_ADDRESS = ALL_ASSETS_VALUE;
 
 export type RevenueEventTypeFilterValue =
   | RevenueEventType

@@ -20,6 +20,7 @@ type RevenueOverviewSectionProps = {
   feeBps?: number;
   eventsPending: boolean;
   eventsTotal: number;
+  eventsErrorMessage?: string | null;
   eventType?: RevenueEventType;
   isAllTime: boolean;
   rangeTotals: readonly RevenueTokenTotal[];
@@ -32,6 +33,7 @@ export const RevenueOverviewSection = ({
   feeBps,
   eventsPending,
   eventsTotal,
+  eventsErrorMessage = null,
   eventType,
   isAllTime,
   rangeTotals,
@@ -70,6 +72,7 @@ export const RevenueOverviewSection = ({
         <RevenueTokenTotalsBoard
           emptyDescription="No attributed revenue in the selected range."
           emptyTitle="No revenue in range"
+          errorMessage={eventsErrorMessage}
           isLoading={eventsPending}
           title={
             isAllTime ? "Revenue all time by token" : "Fees in selected range"

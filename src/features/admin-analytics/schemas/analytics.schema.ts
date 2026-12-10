@@ -129,7 +129,8 @@ export const revenueEventsResponseSchema = z.object({
   data: z.array(revenueEventSchema),
   pagination: revenueEventsPaginationSchema,
   escrowTotal: z.number(),
-  totals: z.array(revenueTokenTotalSchema),
+  /** Present on Core since analytics revenue totals PR; default keeps older proxies parseable. */
+  totals: z.array(revenueTokenTotalSchema).default([]),
   topOrganizations: z.array(topOrganizationSchema),
 });
 

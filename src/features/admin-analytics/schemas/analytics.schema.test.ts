@@ -175,7 +175,7 @@ describe("revenueEventsResponseSchema", () => {
     }
   });
 
-  it("rejects responses without totals", () => {
+  it("defaults totals to [] when Core omits the field", () => {
     const result = revenueEventsResponseSchema.safeParse({
       network: "testnet",
       feeBps: 30,
@@ -184,7 +184,10 @@ describe("revenueEventsResponseSchema", () => {
       escrowTotal: 0,
       topOrganizations: [],
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.totals).toEqual([]);
+    }
   });
 
   it("accepts empty totals", () => {

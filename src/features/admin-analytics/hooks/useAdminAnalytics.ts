@@ -107,8 +107,8 @@ export function useRevenueEvents(
       query.allTime ? "allTime" : "ranged",
     ),
     queryFn: () => adminAnalyticsService.getRevenueEvents(range, query),
-    enabled: options?.enabled ?? true,
     ...sharedQueryOptions,
+    enabled: options?.enabled ?? true,
   });
 
   return {

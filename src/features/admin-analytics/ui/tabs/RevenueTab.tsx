@@ -78,15 +78,14 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
     search: search || undefined,
     asset: selectedAsset,
   });
+  // Canonical all-time board: no date window and no ledger filters — otherwise a
+  // leftover testnet-only asset default (or any asset filter) zeros mainnet totals.
   const allTimeTotalsQuery = useRevenueEvents(
     range,
     {
       limit: 1,
       offset: 0,
       allTime: true,
-      eventType,
-      search: search || undefined,
-      asset: selectedAsset,
     },
     { enabled: !isAllTime },
   );
@@ -186,13 +185,14 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
 
       {!isAllTime ? (
         <AnalyticsSection
-          description="Canonical platform take across the full history — one figure per token, never summed across assets."
+          description="Canonical platform take across the full history (ignores the date range and ledger filters) — one figure per token, never summed across assets."
           icon={CoinsIcon}
           title="Revenue all time"
         >
           <RevenueTokenTotalsBoard
-            emptyDescription="No attributed fees across the full history for the current filters."
+            emptyDescription="No attributed fees across the full history."
             emptyTitle="No all-time revenue"
+            errorMessage={allTimeTotalsQuery.errorMessage}
             isLoading={allTimeTotalsQuery.isPending}
             title="Platform fees by token"
             totals={allTimeTotals}
@@ -202,6 +202,7 @@ export const RevenueTab = ({ range, filters }: RevenueTabProps) => {
 
       <RevenueOverviewSection
         eventType={eventType}
+        eventsErrorMessage={eventsQuery.errorMessage}
         eventsPending={eventsQuery.isPending}
         eventsTotal={eventsQuery.data?.pagination.total ?? 0}
         feeBps={feeBps}
