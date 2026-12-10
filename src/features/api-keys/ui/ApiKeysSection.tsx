@@ -17,6 +17,7 @@ import { ApiKeysList } from "@/features/api-keys/ui/ApiKeysList";
 import { ApiKeysListSkeleton } from "@/features/api-keys/ui/ApiKeysSkeleton";
 import { ApiKeysSectionHeader } from "@/features/api-keys/ui/ApiKeysSectionHeader";
 import { RevokeApiKeyDialog } from "@/features/api-keys/ui/RevokeApiKeyDialog";
+import { RotateApiKeyDialog } from "@/features/api-keys/ui/RotateApiKeyDialog";
 import { getApiKeyNetworkLabel } from "@/features/api-keys/utils/api-key-network.helper";
 import { parseApiError } from "@/lib/api-error";
 import type { NetworkType } from "@/types/network.entity";
@@ -59,6 +60,7 @@ export const ApiKeysSection = ({
     variables: revokingKey,
   } = useRevokeApiKey();
   const [revokeTarget, setRevokeTarget] = useState<string | null>(null);
+  const [rotateTarget, setRotateTarget] = useState<string | null>(null);
 
   const visibleApiKeys = useMemo(
     () =>
@@ -77,6 +79,19 @@ export const ApiKeysSection = ({
       { keyId: revokeTarget, network },
       {
         onSettled: () => setRevokeTarget(null),
+      },
+    );
+  };
+
+  const handleConfirmRotate = (graceHours: number) => {
+    if (!rotateTarget) {
+      return;
+    }
+
+    rotateApiKey(
+      { keyId: rotateTarget, network, graceHours },
+      {
+        onSettled: () => setRotateTarget(null),
       },
     );
   };
@@ -136,7 +151,7 @@ export const ApiKeysSection = ({
             <div className="flex flex-col gap-4">
               <ApiKeysList
                 apiKeys={visibleApiKeys}
-                onRotate={(keyId) => rotateApiKey({ keyId, network })}
+                onRotate={setRotateTarget}
                 onRevoke={setRevokeTarget}
                 rotatingKeyId={
                   isRotating ? (rotatingKey?.keyId ?? null) : null
@@ -163,6 +178,17 @@ export const ApiKeysSection = ({
           ) : null}
         </CardContent>
       </Card>
+
+      <RotateApiKeyDialog
+        rotateTarget={rotateTarget}
+        isRotating={isRotating}
+        onOpenChange={(open) => {
+          if (!open && !isRotating) {
+            setRotateTarget(null);
+          }
+        }}
+        onConfirm={handleConfirmRotate}
+      />
 
       <RevokeApiKeyDialog
         revokeTarget={revokeTarget}

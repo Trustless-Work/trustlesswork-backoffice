@@ -21,9 +21,20 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCreateApiKey } from "@/features/api-keys/hooks/useCreateApiKey";
 import { useCreateApiKeyForm } from "@/features/api-keys/hooks/useCreateApiKeyForm";
 import { ApiKeysNetworkTabs } from "@/features/api-keys/ui/ApiKeysNetworkTabs";
+import {
+  API_KEY_EXPIRY_OPTIONS,
+  DEFAULT_API_KEY_EXPIRY,
+} from "@/features/api-keys/utils/api-key-lifetime.helper";
 import { getApiKeyNetworkLabel } from "@/features/api-keys/utils/api-key-network.helper";
 import { useActiveOrganization } from "@/providers/OrganizationProvider";
 import type { NetworkType } from "@/types/network.entity";
@@ -64,7 +75,7 @@ export const CreateApiKeyDialog = ({
 
   useEffect(() => {
     if (open) {
-      form.reset({ description: "" });
+      form.reset({ description: "", expiry: DEFAULT_API_KEY_EXPIRY });
     }
   }, [form, open]);
 
@@ -115,6 +126,40 @@ export const CreateApiKeyDialog = ({
                       on {networkLabel}.
                     </FormDescription>
                   ) : null}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="expiry"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Expires</FormLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isPending || !canCreate}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {API_KEY_EXPIRY_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Keys that never expire are revoked automatically if they
+                    go unused for a long time. You can rotate or revoke a key
+                    at any moment.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

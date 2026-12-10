@@ -47,6 +47,7 @@ export const apiKeyResponseSchema = z.object({
   expiresAt: z.string().nullable().optional(),
   lastUsedAt: z.string().nullable().optional(),
   lastUsedIp: z.string().nullable().optional(),
+  inactivityRevokesAt: z.string().nullable().optional(),
   roles: z.array(z.string()).transform(parseAccountRoles),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),

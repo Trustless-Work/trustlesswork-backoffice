@@ -5,6 +5,7 @@ export const createApiKeySchema = z.object({
     .string()
     .trim()
     .max(200, "Description must be 200 characters or less"),
+  expiry: z.enum(["never", "30", "90", "365"]),
 });
 
 export type CreateApiKeyFormData = z.infer<typeof createApiKeySchema>;

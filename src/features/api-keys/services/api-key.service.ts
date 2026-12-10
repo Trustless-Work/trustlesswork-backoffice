@@ -1,4 +1,7 @@
-import type { GeneratedApiKeyResponse } from "@/features/auth/types/auth.types";
+import type {
+  GeneratedApiKeyResponse,
+  RotatedApiKeyResponse,
+} from "@/features/auth/types/auth.types";
 import type {
   ApiKeyResponse,
   CreateApiKeyInput,
@@ -47,13 +50,18 @@ export class ApiKeyService {
     return data;
   }
 
+  /**
+   * Replaces a key. The old one keeps working for `graceHours` (0 revokes it
+   * at once) so the integration can switch without an outage.
+   */
   async rotateApiKey(
     keyId: string,
     network: NetworkType,
-  ): Promise<GeneratedApiKeyResponse> {
-    const { data } = await http.post<GeneratedApiKeyResponse>(
+    graceHours: number,
+  ): Promise<RotatedApiKeyResponse> {
+    const { data } = await http.post<RotatedApiKeyResponse>(
       `/core/users/me/api-keys/${encodeURIComponent(keyId)}/rotate`,
-      undefined,
+      { graceHours },
       networkHeaders(network),
     );
     return data;
