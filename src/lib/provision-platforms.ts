@@ -35,22 +35,26 @@ async function createPlatform(
   }
 }
 
-export async function provisionPlatforms(
+/**
+ * Creates the account's platform once. Platforms are global: the core that
+ * receives the request forwards it to the identity service, and every other
+ * core receives the same platform by event. The preferred network's core is
+ * used when configured, otherwise the first configured one. Never retried on
+ * a second core, so an ambiguous failure cannot create a duplicate.
+ */
+export async function provisionPlatform(
   name: string,
   token: string,
-): Promise<Partial<Record<NetworkType, boolean>>> {
-  const networks = NETWORKS.filter((network) =>
+  preferred: NetworkType,
+): Promise<boolean> {
+  const configured = NETWORKS.filter((network) =>
     Boolean(serverEnv.api.coreApiUrlFor(network)),
   );
+  const network = configured.includes(preferred) ? preferred : configured[0];
+  if (!network) {
+    console.error("Could not create the platform: no core is configured");
+    return false;
+  }
 
-  const entries = await Promise.all(
-    networks.map(async (network) => {
-      const created = await createPlatform(name, token, network).catch(
-        () => false,
-      );
-      return [network, created] as const;
-    }),
-  );
-
-  return Object.fromEntries(entries);
+  return createPlatform(name, token, network).catch(() => false);
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { identityOperatorFetch } from "@/lib/identity-fetch";
 import { parseJsonBody, proxyCoreResponse } from "@/lib/bff-utils";
 import { parseRequestNetwork } from "@/helpers/request-network.helper";
-import { provisionPlatforms } from "@/lib/provision-platforms";
+import { provisionPlatform } from "@/lib/provision-platforms";
 import { setSessionToken } from "@/lib/session";
 import type {
   RegisteredSessionResponse,
@@ -32,14 +32,19 @@ export async function POST(request: NextRequest) {
   await setSessionToken(data.token, data.expiresAt);
 
   // The account already exists, so a failure here must not fail registration.
-  const platforms = body.organizationName
-    ? await provisionPlatforms(body.organizationName, data.token)
-    : {};
+  // Platforms are global: one core creates it and the others mirror it.
+  const organizationProvisioned = body.organizationName
+    ? await provisionPlatform(
+        body.organizationName,
+        data.token,
+        parseRequestNetwork(request),
+      )
+    : false;
 
   const result: RegisterVerifyResult = {
     success: true,
     expiresAt: data.expiresAt,
-    organizationProvisioned: platforms[parseRequestNetwork(request)] === true,
+    organizationProvisioned,
   };
 
   return NextResponse.json(result, { status: 201 });
