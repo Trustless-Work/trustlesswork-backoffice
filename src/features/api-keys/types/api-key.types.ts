@@ -15,11 +15,15 @@ export interface ApiKeyResponse extends WithAccountRoles, WithEntityTimestamps {
   expiresAt?: IsoDateTimeString | null;
   lastUsedAt?: IsoDateTimeString | null;
   lastUsedIp?: string | null;
+  /** When the key is revoked if it stays unused; null when that does not apply. */
+  inactivityRevokesAt?: IsoDateTimeString | null;
 }
 
 export interface CreateApiKeyInput {
   description?: string;
   platformId?: string;
+  /** Omit for a key that never expires. */
+  expiresAt?: IsoDateTimeString;
 }
 
 export function isApiKeyRevoked(apiKey: ApiKeyResponse): boolean {

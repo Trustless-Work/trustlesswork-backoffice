@@ -7,6 +7,10 @@ import {
   type CreateApiKeyFormData,
 } from "@/features/api-keys/schemas/create-api-key.schema";
 import type { CreateApiKeyInput } from "@/features/api-keys/types/api-key.types";
+import {
+  DEFAULT_API_KEY_EXPIRY,
+  expiryOptionToIso,
+} from "@/features/api-keys/utils/api-key-lifetime.helper";
 
 type UseCreateApiKeyFormOptions = {
   platformId: string;
@@ -23,18 +27,21 @@ export function useCreateApiKeyForm({
     resolver: zodResolver(createApiKeySchema),
     defaultValues: {
       description: "",
+      expiry: DEFAULT_API_KEY_EXPIRY,
     },
     mode: "onChange",
   });
 
   const handleSubmit = form.handleSubmit(async (values) => {
     const description = values.description.trim();
+    const expiresAt = expiryOptionToIso(values.expiry);
 
     await onSubmit({
       platformId,
       ...(description ? { description } : {}),
+      ...(expiresAt ? { expiresAt } : {}),
     });
-    form.reset({ description: "" });
+    form.reset({ description: "", expiry: DEFAULT_API_KEY_EXPIRY });
   });
 
   return {

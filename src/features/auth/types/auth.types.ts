@@ -91,6 +91,12 @@ export interface GeneratedApiKeyResponse
   apiKey: string;
   id: EntityId;
   userId: EntityId;
+  expiresAt?: string | null;
+}
+
+/** Self-service rotation: the new key plus when the replaced one stops working. */
+export interface RotatedApiKeyResponse extends GeneratedApiKeyResponse {
+  replacedKeyValidUntil: string;
 }
 
 // ─── Register profile ───────────────────────────────────────────────────────

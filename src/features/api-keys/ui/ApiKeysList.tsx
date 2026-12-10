@@ -20,6 +20,10 @@ import {
   isApiKeyRevoked,
 } from "@/features/api-keys/types/api-key.types";
 import {
+  formatApiKeyExpiry,
+  isApiKeyExpiringSoon,
+} from "@/features/api-keys/utils/api-key-lifetime.helper";
+import {
   formatIsoDateTime,
   formatIsoDateTimeCompact,
 } from "@/helpers/format.helper";
@@ -58,8 +62,21 @@ function getApiKeyStatus(apiKey: ApiKeyResponse): {
     return { label: "Expired", variant: "secondary" };
   }
 
+  if (isApiKeyExpiringSoon(apiKey)) {
+    return { label: "Expires soon", variant: "outline" };
+  }
+
   return { label: "Active", variant: "default" };
 }
+
+/** Muted hint under "Last used" when an unused key will be auto-revoked. */
+const InactivityHint = ({ apiKey }: { apiKey: ApiKeyResponse }) =>
+  apiKey.inactivityRevokesAt ? (
+    <span className="block text-xs text-muted-foreground">
+      Revoked if unused until{" "}
+      {formatIsoDateTimeCompact(apiKey.inactivityRevokesAt)}
+    </span>
+  ) : null;
 
 const ApiKeyActions = ({
   apiKey,
@@ -145,9 +162,10 @@ const ApiKeyCard = ({
           </ApiKeyDetailRow>
           <ApiKeyDetailRow label="Last used">
             {formatIsoDateTimeCompact(apiKey.lastUsedAt ?? undefined)}
+            <InactivityHint apiKey={apiKey} />
           </ApiKeyDetailRow>
           <ApiKeyDetailRow label="Expires">
-            {formatIsoDateTimeCompact(apiKey.expiresAt ?? undefined)}
+            {formatApiKeyExpiry(apiKey, formatIsoDateTimeCompact)}
           </ApiKeyDetailRow>
         </div>
       </CardContent>
@@ -181,8 +199,11 @@ const ApiKeyTableRow = ({
         <Badge variant={status.variant}>{status.label}</Badge>
       </TableCell>
       <TableCell>{formatIsoDateTime(apiKey.createdAt)}</TableCell>
-      <TableCell>{formatIsoDateTime(apiKey.lastUsedAt ?? undefined)}</TableCell>
-      <TableCell>{formatIsoDateTime(apiKey.expiresAt ?? undefined)}</TableCell>
+      <TableCell>
+        {formatIsoDateTime(apiKey.lastUsedAt ?? undefined)}
+        <InactivityHint apiKey={apiKey} />
+      </TableCell>
+      <TableCell>{formatApiKeyExpiry(apiKey, formatIsoDateTime)}</TableCell>
       <TableCell className="text-right">
         <ApiKeyActions
           apiKey={apiKey}
