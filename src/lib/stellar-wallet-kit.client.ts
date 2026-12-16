@@ -12,23 +12,63 @@ import {
   WalletConnectAllowedMethods,
   WalletConnectModule,
 } from "@creit.tech/stellar-wallets-kit/modules/walletconnect.module";
+import type { WalletConnectModal } from "@walletconnect/modal";
+import { SignClient } from "@walletconnect/sign-client";
+import { createWalletConnectQrModal } from "@/lib/wallet-connect-qr-modal";
 
-export function createKit(): StellarWalletsKit {
+type AppNetwork = "testnet" | "mainnet";
+
+function toWalletNetwork(network: AppNetwork): WalletNetwork {
+  return network === "mainnet" ? WalletNetwork.PUBLIC : WalletNetwork.TESTNET;
+}
+
+async function createWalletConnectModule(
+  network: WalletNetwork,
+): Promise<WalletConnectModule | null> {
+  const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+  if (!projectId) {
+    console.error(
+      "WalletConnect is disabled. Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID.",
+    );
+    return null;
+  }
+
+  const origin = window.location.origin;
+  const metadata = {
+    name: "Trustless Work",
+    description: "Trustless Work",
+    url: origin,
+    icons: [`${origin}/logo.png`],
+  };
+
+  const client = await SignClient.init({
+    projectId,
+    metadata,
+  });
+
+  return new WalletConnectModule({
+    ...metadata,
+    projectId,
+    method: WalletConnectAllowedMethods.SIGN,
+    network,
+    client: client as unknown as typeof SignClient,
+    modal: createWalletConnectQrModal() as unknown as WalletConnectModal,
+  });
+}
+
+export async function createKit(
+  network: AppNetwork,
+): Promise<StellarWalletsKit> {
+  const walletNetwork = toWalletNetwork(network);
+  const walletConnectModule = await createWalletConnectModule(walletNetwork);
+
   return new StellarWalletsKit({
-    network: WalletNetwork.TESTNET,
+    network: walletNetwork,
     selectedWalletId: FREIGHTER_ID,
     modules: [
       new FreighterModule(),
       new AlbedoModule(),
-      new WalletConnectModule({
-        url: "https://dapp.trustlesswork.com",
-        projectId: "fa57d523d12455e4fc2c8c83c94ec7b1",
-        method: WalletConnectAllowedMethods.SIGN,
-        description: "Trustless Work",
-        name: "Trustless Work",
-        icons: ["/favicon.ico"],
-        network: WalletNetwork.TESTNET,
-      }),
+      ...(walletConnectModule ? [walletConnectModule] : []),
       new xBullModule(),
       new LedgerModule(),
       new LobstrModule(),

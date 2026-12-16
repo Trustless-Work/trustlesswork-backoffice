@@ -6,8 +6,11 @@ const NETWORK_PASSPHRASE = {
   mainnet: "Public Global Stellar Network ; September 2015",
 } as const;
 
+type AppNetwork = "testnet" | "mainnet";
+
 let kitInstance: StellarWalletsKit | null = null;
 let kitPromise: Promise<StellarWalletsKit> | null = null;
+let kitNetwork: AppNetwork | null = null;
 
 /** Lazily loaded on the client — wallet SDKs require browser APIs. */
 export async function getKit(): Promise<StellarWalletsKit> {
@@ -15,18 +18,34 @@ export async function getKit(): Promise<StellarWalletsKit> {
     throw new Error("StellarWalletsKit is only available in the browser");
   }
 
-  if (kitInstance) {
-    return kitInstance;
+  const network = getStoredNetwork();
+  if (kitNetwork === network) {
+    if (kitInstance) return kitInstance;
+    if (kitPromise) return kitPromise;
   }
 
-  if (!kitPromise) {
-    kitPromise = import("./stellar-wallet-kit.client").then(({ createKit }) => {
-      kitInstance = createKit();
-      return kitInstance;
+  kitNetwork = network;
+  kitInstance = null;
+
+  let pending!: Promise<StellarWalletsKit>;
+  pending = import("./stellar-wallet-kit.client")
+    .then(async ({ createKit }) => {
+      const kit = await createKit(network);
+      if (kitNetwork === network) {
+        kitInstance = kit;
+      }
+      return kit;
+    })
+    .catch((error: unknown) => {
+      if (kitPromise === pending) {
+        kitPromise = null;
+        kitNetwork = null;
+      }
+      throw error;
     });
-  }
 
-  return kitPromise;
+  kitPromise = pending;
+  return pending;
 }
 
 interface signTransactionProps {

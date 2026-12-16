@@ -16,6 +16,18 @@ interface ConnectOptions {
   onFailure?: () => void;
 }
 
+function walletFailureMessage(error: unknown): string {
+  if (
+    error instanceof Error &&
+    (error.message.includes("trying to connect") ||
+      error.message.toLowerCase().includes("walletconnect"))
+  ) {
+    return "WalletConnect could not open a session. Allow this site in the WalletConnect project, then try again.";
+  }
+
+  return "We couldn't verify your wallet. Please approve the signature request to sign in.";
+}
+
 /**
  * Prefers the network the wallet reports so the signing prompt matches it.
  * Most wallets cannot report it; the server accepts either network anyway.
@@ -69,9 +81,7 @@ export const useWallet = () => {
           await connectWalletStore(address, name);
         } catch (error) {
           console.error("Error authenticating wallet:", error);
-          toast.error(
-            "We couldn't verify your wallet. Please approve the signature request to sign in.",
-          );
+          toast.error(walletFailureMessage(error));
           if (sessionCreated) {
             await sessionService.logout();
           }
