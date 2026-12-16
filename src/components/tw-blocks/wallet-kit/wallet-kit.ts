@@ -17,6 +17,7 @@ type AlbedoModuleType =
   typeof import("@creit-tech/stellar-wallets-kit/modules/albedo");
 type WalletConnectModuleType =
   typeof import("@creit-tech/stellar-wallets-kit/modules/wallet-connect");
+type MetaMaskModuleType = typeof import("@metamask/connect-stellar");
 type StellarWalletsKitStatic = SdkModule["StellarWalletsKit"];
 type NetworksEnum = TypesModule["Networks"];
 type WalletConnectModuleInstance =
@@ -76,19 +77,21 @@ const loadWalletKit = async () => {
 
   if (!walletKitPromise) {
     walletKitPromise = (async () => {
-      const [sdk, types, freighter, albedo, walletConnect] = await Promise.all([
-        import("@creit-tech/stellar-wallets-kit/sdk") as Promise<SdkModule>,
-        import("@creit-tech/stellar-wallets-kit/types") as Promise<TypesModule>,
-        import(
-          "@creit-tech/stellar-wallets-kit/modules/freighter"
-        ) as Promise<FreighterModuleType>,
-        import(
-          "@creit-tech/stellar-wallets-kit/modules/albedo"
-        ) as Promise<AlbedoModuleType>,
-        import(
-          "@creit-tech/stellar-wallets-kit/modules/wallet-connect"
-        ) as Promise<WalletConnectModuleType>,
-      ]);
+      const [sdk, types, freighter, albedo, walletConnect, metamask] =
+        await Promise.all([
+          import("@creit-tech/stellar-wallets-kit/sdk") as Promise<SdkModule>,
+          import("@creit-tech/stellar-wallets-kit/types") as Promise<TypesModule>,
+          import(
+            "@creit-tech/stellar-wallets-kit/modules/freighter"
+          ) as Promise<FreighterModuleType>,
+          import(
+            "@creit-tech/stellar-wallets-kit/modules/albedo"
+          ) as Promise<AlbedoModuleType>,
+          import(
+            "@creit-tech/stellar-wallets-kit/modules/wallet-connect"
+          ) as Promise<WalletConnectModuleType>,
+          import("@metamask/connect-stellar") as Promise<MetaMaskModuleType>,
+        ]);
 
       const { StellarWalletsKit } = sdk;
       const { Networks } = types;
@@ -104,11 +107,14 @@ const loadWalletKit = async () => {
       );
 
       /**
-       * We intentionally restrict the connectable wallets to WalletConnect, Freighter
-       * and Albedo instead of using `defaultModules()` (which exposes every supported
-       * wallet).
+       * We intentionally restrict the connectable wallets to MetaMask, Freighter,
+       * Albedo and WalletConnect instead of using `defaultModules()` (which exposes
+       * every supported wallet).
+       *
+       * MetaMask's Stellar adapter signs on mainnet only.
        */
       const walletModules: ModuleInterface[] = [
+        new metamask.MetaMaskModule(),
         new freighter.FreighterModule(),
         new albedo.AlbedoModule(),
       ];
