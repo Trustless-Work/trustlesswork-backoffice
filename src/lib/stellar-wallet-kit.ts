@@ -27,8 +27,9 @@ export async function getKit(): Promise<StellarWalletsKit> {
   kitNetwork = network;
   kitInstance = null;
 
-  let pending!: Promise<StellarWalletsKit>;
-  pending = import("./stellar-wallet-kit.client")
+  const pending: Promise<StellarWalletsKit> = import(
+    "./stellar-wallet-kit.client"
+  )
     .then(async ({ createKit }) => {
       const kit = await createKit(network);
       if (kitNetwork === network) {
