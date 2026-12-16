@@ -16,7 +16,7 @@ export type AuthenticationGlobalStore = {
   loggedUser: Omit<User, "id"> | null;
   shouldShowWalkthrough: boolean;
 
-  connectWalletStore: (address: string, name: string) => void;
+  connectWalletStore: (address: string, name: string) => Promise<void>;
   disconnectWalletStore: () => void;
   showWalkthrough: () => void;
   hideWalkthrough: () => void;

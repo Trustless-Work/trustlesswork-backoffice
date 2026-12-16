@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "vitest run",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "prepare": "husky install"
   },
@@ -53,6 +54,7 @@
     "i18next": "^25.2.1",
     "i18next-browser-languagedetector": "^8.1.0",
     "i18next-http-backend": "^3.0.2",
+    "jose": "^5.10.0",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.552.0",
@@ -104,7 +106,8 @@
     "postcss": "^8",
     "prettier": "3.3.3",
     "tailwindcss": "^3.4.1",
-    "typescript": "5"
+    "typescript": "5",
+    "vitest": "^3.2.4"
   },
   "resolutions": {
     "@ledgerhq/hw-app-str": "7.2.0"

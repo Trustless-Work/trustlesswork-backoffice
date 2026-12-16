@@ -29,7 +29,7 @@ export const Login = () => {
   const handleLogin = async () => {
     setIsLoading(true);
     try {
-      await handleConnect();
+      await handleConnect({ onFailure: () => setIsLoading(false) });
     } catch (error) {
       console.error("Error during login:", error);
       setIsLoading(false);

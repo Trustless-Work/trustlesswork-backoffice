@@ -5,6 +5,7 @@ import MoonpayClientProvider from "./MoonpayClientProvider";
 import ReactQueryClientProvider from "./ReactQueryClientProvider";
 import { TrustlessWorkProvider } from "./TrustlessWorkProvider";
 import { getStoredNetwork } from "@/lib/client-storage";
+import { AuthSessionSync } from "@/modules/auth/ui/AuthSessionSync";
 import { useEffect, useState } from "react";
 
 export const GlobalProvider = ({ children }: { children: React.ReactNode }) => {
@@ -18,7 +19,10 @@ export const GlobalProvider = ({ children }: { children: React.ReactNode }) => {
     <ReactQueryClientProvider>
       <LanguageProvider>
         <TrustlessWorkProvider key={networkKey}>
-          <MoonpayClientProvider>{children}</MoonpayClientProvider>
+          <MoonpayClientProvider>
+            <AuthSessionSync />
+            {children}
+          </MoonpayClientProvider>
         </TrustlessWorkProvider>
       </LanguageProvider>
     </ReactQueryClientProvider>
