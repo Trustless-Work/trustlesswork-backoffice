@@ -113,7 +113,7 @@ export const Wallet = () => {
   return (
     <Button
       className="h-10 px-6 gap-2 font-medium cursor-pointer"
-      onClick={handleConnect}
+      onClick={() => handleConnect()}
     >
       <WalletIcon className="h-4 w-4" />
       Connect Wallet
