@@ -22,7 +22,7 @@ export const AdminNavbar = () => {
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 md:flex">
-          <WalletButton />
+          <WalletButton allowDisconnect />
           <NetworkToggle />
           <ToggleTheme />
         </div>
@@ -33,7 +33,7 @@ export const AdminNavbar = () => {
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border/60 px-3 py-2 md:hidden">
-        <WalletButton mobileBar />
+        <WalletButton mobileBar allowDisconnect />
         <NetworkToggle className="w-full justify-center px-2" />
       </div>
     </header>

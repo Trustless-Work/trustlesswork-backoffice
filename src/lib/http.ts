@@ -12,6 +12,7 @@ import {
   type ApiError,
   type ProblemDetails,
 } from "@/lib/api-error";
+import { shouldPlayHttpErrorSound } from "@/lib/http-error-sound.helper";
 import { playSound } from "@/lib/sounds";
 
 const http = axios.create({
@@ -44,7 +45,7 @@ http.interceptors.response.use(
     const suppressAuthSideEffects =
       isIntentionalLogout() && apiError.status === 401;
 
-    if (!suppressAuthSideEffects) {
+    if (shouldPlayHttpErrorSound(apiError, suppressAuthSideEffects)) {
       playSound("error");
     }
 

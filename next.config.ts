@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
     "@t3-oss/env-nextjs",
     "@t3-oss/env-core",
     "@trustless-work/escrow",
+    "@metamask/connect-stellar",
   ],
   ...(useLocalEscrowSdk
     ? {
