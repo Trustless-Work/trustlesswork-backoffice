@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useWebhookEndpointActions } from "@/features/webhooks/hooks/useWebhookEndpointActions";
 import { useWebhookEndpoints } from "@/features/webhooks/hooks/useWebhookEndpoints";
@@ -7,11 +8,14 @@ import type {
   RevealedWebhookSecret,
   WebhookEndpoint,
 } from "@/features/webhooks/types/webhook.types";
+import { WebhookDeliveriesSheet } from "@/features/webhooks/ui/WebhookDeliveriesSheet";
 import { WebhooksActionDialogs } from "@/features/webhooks/ui/WebhooksActionDialogs";
 import { WebhooksSectionBody } from "@/features/webhooks/ui/WebhooksSectionBody";
 import { WebhooksSectionHeader } from "@/features/webhooks/ui/WebhooksSectionHeader";
-import { isWebhooksNotEnabledError } from "@/features/webhooks/utils/webhook-endpoint.helper";
-import { parseApiError } from "@/lib/api-error";
+import {
+  getWebhookAdminErrorDetail,
+  isWebhooksNotEnabledError,
+} from "@/features/webhooks/utils/webhook-endpoint.helper";
 import { useActiveOrganization } from "@/providers/OrganizationProvider";
 import type { NetworkType } from "@/types/network.entity";
 
@@ -47,12 +51,22 @@ export const WebhooksSection = ({
     network,
     onSecretRevealed,
   });
+  const [deliveriesEndpointId, setDeliveriesEndpointId] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    setDeliveriesEndpointId(null);
+  }, [activeOrganizationId, network]);
+
+  const deliveriesEndpoint =
+    endpoints.find((endpoint) => endpoint.id === deliveriesEndpointId) ?? null;
 
   const showLoading =
     !queryEnabled || orgLoading || (Boolean(activeOrganizationId) && isLoading);
   const notEnabled = isError && isWebhooksNotEnabledError(error);
   const errorDetail =
-    isError && !notEnabled ? parseApiError(error).detail : null;
+    isError && !notEnabled ? getWebhookAdminErrorDetail(error) : null;
 
   return (
     <>
@@ -85,9 +99,26 @@ export const WebhooksSection = ({
             onToggleActive={actions.handleToggleActive}
             onRotate={actions.setRotateTarget}
             onDelete={actions.setDeleteTarget}
+            onViewDeliveries={(endpoint) =>
+              setDeliveriesEndpointId(endpoint.id)
+            }
           />
         </CardContent>
       </Card>
+
+      {activeOrganizationId ? (
+        <WebhookDeliveriesSheet
+          organizationId={activeOrganizationId}
+          network={network}
+          endpoint={deliveriesEndpoint}
+          open={deliveriesEndpoint !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDeliveriesEndpointId(null);
+            }
+          }}
+        />
+      ) : null}
 
       <WebhooksActionDialogs
         disableTarget={actions.disableTarget}

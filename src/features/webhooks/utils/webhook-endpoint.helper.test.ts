@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ApiError } from "@/lib/api-error";
+import { WEBHOOK_SESSION_REQUIRED_CODE } from "@/features/webhooks/constants/webhook.constants";
 import {
   buildCreateWebhookEndpointPayload,
   buildUpdateWebhookEndpointPatch,
   formatWebhookEventFilter,
+  getWebhookAdminErrorDetail,
   getWebhookEndpointStatus,
   isPreviousSecretStillValid,
   isWebhooksNotEnabledError,
@@ -79,6 +81,17 @@ describe("isWebhooksNotEnabledError", () => {
 
     expect(isWebhooksNotEnabledError(disabled)).toBe(true);
     expect(isWebhooksNotEnabledError(missing)).toBe(false);
+  });
+});
+
+describe("getWebhookAdminErrorDetail", () => {
+  it("explains that webhook admin routes need a session", () => {
+    const error = new Error("forbidden") as ApiError;
+    error.status = 403;
+    error.detail = "forbidden";
+    error.code = WEBHOOK_SESSION_REQUIRED_CODE;
+
+    expect(getWebhookAdminErrorDetail(error)).toMatch(/require your session/);
   });
 });
 

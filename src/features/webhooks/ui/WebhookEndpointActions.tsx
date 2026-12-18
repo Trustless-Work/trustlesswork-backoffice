@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  HistoryIcon,
   Loader2,
   PencilIcon,
   PowerIcon,
@@ -20,6 +21,7 @@ type WebhookEndpointActionsProps = {
   onToggleActive: (endpoint: WebhookEndpoint) => void;
   onRotate: (endpoint: WebhookEndpoint) => void;
   onDelete: (endpoint: WebhookEndpoint) => void;
+  onViewDeliveries: (endpoint: WebhookEndpoint) => void;
 };
 
 export const WebhookEndpointActions = ({
@@ -32,8 +34,20 @@ export const WebhookEndpointActions = ({
   onToggleActive,
   onRotate,
   onDelete,
+  onViewDeliveries,
 }: WebhookEndpointActionsProps) => (
   <div className="flex items-center justify-end gap-1">
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={`View deliveries for ${endpoint.url}`}
+      title="Delivery history"
+      disabled={isBusy}
+      onClick={() => onViewDeliveries(endpoint)}
+    >
+      <HistoryIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"

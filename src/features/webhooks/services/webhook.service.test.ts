@@ -122,4 +122,93 @@ describe("WebhookService", () => {
       { headers: { "x-network": "testnet" } },
     );
   });
+
+  it("lists deliveries with status, event, and cursor filters", async () => {
+    vi.mocked(http.get).mockResolvedValue({
+      data: {
+        data: [],
+        hasMore: false,
+        nextCursor: null,
+      },
+    });
+
+    const page = await webhookService.listDeliveries(
+      "platform 1",
+      "endpoint/1",
+      "testnet",
+      {
+        limit: 25,
+        cursor: "cursor-2",
+        status: "failed",
+        eventName: "escrow.funded",
+      },
+    );
+
+    expect(http.get).toHaveBeenCalledWith(
+      "/core/platforms/platform%201/webhook-endpoints/endpoint%2F1/deliveries?limit=25&cursor=cursor-2&status=failed&eventName=escrow.funded",
+      { headers: { "x-network": "testnet" } },
+    );
+    expect(page.data).toEqual([]);
+  });
+
+  it("loads one delivery with its attempts", async () => {
+    vi.mocked(http.get).mockResolvedValue({
+      data: {
+        id: "delivery-1",
+        eventId: "event-1",
+        eventName: "escrow.funded",
+        contractId: "CB3KEXAMPLE",
+        status: "failed",
+        attemptCount: 1,
+        lastResponseStatus: 503,
+        nextAttemptAt: null,
+        createdAt: "2026-12-17T15:04:06.480Z",
+        attempts: [],
+      },
+    });
+
+    const delivery = await webhookService.getDelivery(
+      "platform-1",
+      "endpoint-1",
+      "delivery/1",
+      "mainnet",
+    );
+
+    expect(http.get).toHaveBeenCalledWith(
+      "/core/platforms/platform-1/webhook-endpoints/endpoint-1/deliveries/delivery%2F1",
+      { headers: { "x-network": "mainnet" } },
+    );
+    expect(delivery.id).toBe("delivery-1");
+    expect(delivery.attempts).toEqual([]);
+  });
+
+  it("queues a manual retry and returns the delivery", async () => {
+    vi.mocked(http.post).mockResolvedValue({
+      data: {
+        id: "delivery-1",
+        eventId: "event-1",
+        eventName: "escrow.funded",
+        contractId: "CB3KEXAMPLE",
+        status: "pending",
+        attemptCount: 1,
+        lastResponseStatus: 503,
+        nextAttemptAt: null,
+        createdAt: "2026-12-17T15:04:06.480Z",
+      },
+    });
+
+    const delivery = await webhookService.retryDelivery(
+      "platform-1",
+      "endpoint-1",
+      "delivery-1",
+      "testnet",
+    );
+
+    expect(http.post).toHaveBeenCalledWith(
+      "/core/platforms/platform-1/webhook-endpoints/endpoint-1/deliveries/delivery-1/retry",
+      undefined,
+      { headers: { "x-network": "testnet" } },
+    );
+    expect(delivery.status).toBe("pending");
+  });
 });

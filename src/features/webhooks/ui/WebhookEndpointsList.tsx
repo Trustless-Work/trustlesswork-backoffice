@@ -15,6 +15,7 @@ type WebhookEndpointsListProps = {
   onRotate: (endpoint: WebhookEndpoint) => void;
   onDelete: (endpoint: WebhookEndpoint) => void;
   onReactivate: (endpoint: WebhookEndpoint) => void;
+  onViewDeliveries: (endpoint: WebhookEndpoint) => void;
 };
 
 export const WebhookEndpointsList = ({
@@ -28,6 +29,7 @@ export const WebhookEndpointsList = ({
   onRotate,
   onDelete,
   onReactivate,
+  onViewDeliveries,
 }: WebhookEndpointsListProps) => (
   <>
     <div className="flex flex-col gap-3 md:hidden">
@@ -44,6 +46,7 @@ export const WebhookEndpointsList = ({
           onRotate={onRotate}
           onDelete={onDelete}
           onReactivate={onReactivate}
+          onViewDeliveries={onViewDeliveries}
         />
       ))}
     </div>
@@ -59,6 +62,7 @@ export const WebhookEndpointsList = ({
         onRotate={onRotate}
         onDelete={onDelete}
         onReactivate={onReactivate}
+        onViewDeliveries={onViewDeliveries}
       />
     </div>
   </>

@@ -27,6 +27,7 @@ type WebhooksSectionBodyProps = {
   onToggleActive: (endpoint: WebhookEndpoint) => void;
   onRotate: (endpoint: WebhookEndpoint) => void;
   onDelete: (endpoint: WebhookEndpoint) => void;
+  onViewDeliveries: (endpoint: WebhookEndpoint) => void;
 };
 
 export const WebhooksSectionBody = ({
@@ -46,6 +47,7 @@ export const WebhooksSectionBody = ({
   onToggleActive,
   onRotate,
   onDelete,
+  onViewDeliveries,
 }: WebhooksSectionBodyProps) => {
   const networkLabel = getWebhookNetworkLabel(network);
   const atLimit = endpoints.length >= WEBHOOK_ENDPOINT_LIMIT;
@@ -121,6 +123,7 @@ export const WebhooksSectionBody = ({
         onToggleActive={onToggleActive}
         onRotate={onRotate}
         onDelete={onDelete}
+        onViewDeliveries={onViewDeliveries}
         onReactivate={onToggleActive}
       />
     </div>

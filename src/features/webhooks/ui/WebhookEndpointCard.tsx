@@ -35,6 +35,7 @@ export const WebhookEndpointCard = ({
   onRotate,
   onDelete,
   onReactivate,
+  onViewDeliveries,
 }: WebhookEndpointItemProps) => {
   const title = endpoint.description?.trim() || endpoint.url;
 
@@ -51,7 +52,7 @@ export const WebhookEndpointCard = ({
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex max-w-full shrink flex-wrap items-center justify-end gap-1">
           <WebhookEndpointStatusBadge endpoint={endpoint} />
           <WebhookEndpointActions
             endpoint={endpoint}
@@ -63,6 +64,7 @@ export const WebhookEndpointCard = ({
             onToggleActive={onToggleActive}
             onRotate={onRotate}
             onDelete={onDelete}
+            onViewDeliveries={onViewDeliveries}
           />
         </div>
       </CardHeader>

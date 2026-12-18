@@ -25,6 +25,7 @@ export const WebhooksListSkeleton = () => (
               <Skeleton className="size-8 rounded-md" />
               <Skeleton className="size-8 rounded-md" />
               <Skeleton className="size-8 rounded-md" />
+              <Skeleton className="size-8 rounded-md" />
             </div>
           </CardHeader>
           <CardContent className="pt-3">
@@ -53,7 +54,7 @@ export const WebhooksListSkeleton = () => (
             <TableHead>Secret</TableHead>
             <TableHead>Last success</TableHead>
             <TableHead>Last failure</TableHead>
-            <TableHead className="w-[148px] text-right">Actions</TableHead>
+            <TableHead className="w-[188px] text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -81,7 +82,7 @@ export const WebhooksListSkeleton = () => (
                 <Skeleton className="h-4 w-28" />
               </TableCell>
               <TableCell className="text-right">
-                <Skeleton className="ml-auto h-8 w-[136px]" />
+                <Skeleton className="ml-auto h-8 w-[172px]" />
               </TableCell>
             </TableRow>
           ))}

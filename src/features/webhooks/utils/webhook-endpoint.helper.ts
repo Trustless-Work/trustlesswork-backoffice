@@ -1,6 +1,9 @@
 import type { WebhookEventName } from "@/features/webhooks/constants/webhook-events";
 import { WEBHOOK_EVENTS } from "@/features/webhooks/constants/webhook-events";
-import { WEBHOOKS_NOT_ENABLED_CODE } from "@/features/webhooks/constants/webhook.constants";
+import {
+  WEBHOOK_SESSION_REQUIRED_CODE,
+  WEBHOOKS_NOT_ENABLED_CODE,
+} from "@/features/webhooks/constants/webhook.constants";
 import type { WebhookEndpointFormData } from "@/features/webhooks/schemas/webhook-endpoint.schema";
 import type {
   CreateWebhookEndpointInput,
@@ -62,6 +65,14 @@ export function formatWebhookEventFilter(
 
 export function isWebhooksNotEnabledError(error: unknown): boolean {
   return parseApiError(error).code === WEBHOOKS_NOT_ENABLED_CODE;
+}
+
+export function getWebhookAdminErrorDetail(error: unknown): string {
+  const parsed = parseApiError(error);
+  if (parsed.code === WEBHOOK_SESSION_REQUIRED_CODE) {
+    return "Sign in to manage webhooks. Endpoint and delivery changes require your session.";
+  }
+  return parsed.detail;
 }
 
 export function emptyWebhookEndpointFormValues(): WebhookEndpointFormData {

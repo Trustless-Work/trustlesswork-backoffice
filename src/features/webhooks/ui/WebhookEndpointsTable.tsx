@@ -30,6 +30,7 @@ const WebhookEndpointTableRow = ({
   onRotate,
   onDelete,
   onReactivate,
+  onViewDeliveries,
 }: WebhookEndpointItemProps) => {
   const title = endpoint.description?.trim() || "Untitled endpoint";
 
@@ -70,6 +71,7 @@ const WebhookEndpointTableRow = ({
             onToggleActive={onToggleActive}
             onRotate={onRotate}
             onDelete={onDelete}
+            onViewDeliveries={onViewDeliveries}
           />
         </TableCell>
       </TableRow>
@@ -100,6 +102,7 @@ type WebhookEndpointsTableProps = {
   onRotate: (endpoint: WebhookEndpoint) => void;
   onDelete: (endpoint: WebhookEndpoint) => void;
   onReactivate: (endpoint: WebhookEndpoint) => void;
+  onViewDeliveries: (endpoint: WebhookEndpoint) => void;
 };
 
 export const WebhookEndpointsTable = ({
@@ -113,6 +116,7 @@ export const WebhookEndpointsTable = ({
   onRotate,
   onDelete,
   onReactivate,
+  onViewDeliveries,
 }: WebhookEndpointsTableProps) => (
   <Table>
     <TableHeader>
@@ -123,7 +127,7 @@ export const WebhookEndpointsTable = ({
         <TableHead>Secret</TableHead>
         <TableHead>Last success</TableHead>
         <TableHead>Last failure</TableHead>
-        <TableHead className="w-[148px] text-right">Actions</TableHead>
+        <TableHead className="w-[188px] text-right">Actions</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -140,6 +144,7 @@ export const WebhookEndpointsTable = ({
           onRotate={onRotate}
           onDelete={onDelete}
           onReactivate={onReactivate}
+          onViewDeliveries={onViewDeliveries}
         />
       ))}
     </TableBody>

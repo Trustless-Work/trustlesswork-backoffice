@@ -11,4 +11,5 @@ export type WebhookEndpointItemProps = {
   onRotate: (endpoint: WebhookEndpoint) => void;
   onDelete: (endpoint: WebhookEndpoint) => void;
   onReactivate: (endpoint: WebhookEndpoint) => void;
+  onViewDeliveries: (endpoint: WebhookEndpoint) => void;
 };
