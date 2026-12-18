@@ -1,7 +1,8 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EyeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,6 +15,7 @@ import type { WebhookDeliverySummary } from "@/features/webhooks/types/webhook.t
 import { WebhookDeliveryStatusBadge } from "@/features/webhooks/ui/WebhookDeliveryStatusBadge";
 import { formatWebhookDeliveryEventName } from "@/features/webhooks/utils/webhook-delivery.helper";
 import { formatIsoDateTimeCompact } from "@/helpers/format.helper";
+import { truncateStellarAddress } from "@/helpers/stellar.helper";
 
 type WebhookDeliveriesListProps = {
   deliveries: WebhookDeliverySummary[];
@@ -44,8 +46,11 @@ const WebhookDeliveryCards = ({
           <CardContent className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
               <span className="text-xs text-muted-foreground">Contract</span>
-              <span className="truncate font-mono text-xs">
-                {delivery.contractId}
+              <span
+                className="font-mono text-xs uppercase"
+                title={delivery.contractId}
+              >
+                {truncateStellarAddress(delivery.contractId, 8, 6)}
               </span>
             </div>
             <div className="flex flex-col gap-1">
@@ -82,7 +87,7 @@ const WebhookDeliveriesTable = ({
           <TableHead>HTTP</TableHead>
           <TableHead>Attempts</TableHead>
           <TableHead>Created</TableHead>
-          <TableHead className="w-20 text-right"> </TableHead>
+          <TableHead className="w-16 text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -93,8 +98,11 @@ const WebhookDeliveriesTable = ({
                 <span className="font-medium">
                   {formatWebhookDeliveryEventName(delivery.eventName)}
                 </span>
-                <span className="truncate font-mono text-xs text-muted-foreground">
-                  {delivery.contractId}
+                <span
+                  className="font-mono text-xs uppercase text-muted-foreground"
+                  title={delivery.contractId}
+                >
+                  {truncateStellarAddress(delivery.contractId, 8, 6)}
                 </span>
               </div>
             </TableCell>
@@ -105,14 +113,18 @@ const WebhookDeliveriesTable = ({
             <TableCell>{delivery.attemptCount}</TableCell>
             <TableCell>{formatIsoDateTimeCompact(delivery.createdAt)}</TableCell>
             <TableCell className="text-right">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => onSelect(delivery.id)}
-              >
-                View
-              </Button>
+              <div className="flex items-center justify-end gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`View delivery ${delivery.eventName}`}
+                  title="View delivery"
+                  onClick={() => onSelect(delivery.id)}
+                >
+                  <EyeIcon />
+                </Button>
+              </div>
             </TableCell>
           </TableRow>
         ))}

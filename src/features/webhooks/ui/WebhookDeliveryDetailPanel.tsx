@@ -15,6 +15,7 @@ import {
 } from "@/features/webhooks/utils/webhook-delivery.helper";
 import { getWebhookAdminErrorDetail } from "@/features/webhooks/utils/webhook-endpoint.helper";
 import { formatIsoDateTimeCompact } from "@/helpers/format.helper";
+import { truncateStellarAddress } from "@/helpers/stellar.helper";
 import type { NetworkType } from "@/types/network.entity";
 
 type WebhookDeliveryDetailProps = {
@@ -93,7 +94,9 @@ export const WebhookDeliveryDetailPanel = ({
           <span className="break-all font-mono text-xs">{data.eventId}</span>
         </DetailRow>
         <DetailRow label="Contract">
-          <span className="break-all font-mono text-xs">{data.contractId}</span>
+          <span className="font-mono text-xs uppercase" title={data.contractId}>
+            {truncateStellarAddress(data.contractId, 8, 6)}
+          </span>
         </DetailRow>
         <DetailRow label="HTTP">{data.lastResponseStatus ?? "-"}</DetailRow>
         <DetailRow label="Attempts">{data.attemptCount}</DetailRow>

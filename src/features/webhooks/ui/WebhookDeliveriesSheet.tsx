@@ -47,7 +47,7 @@ export const WebhookDeliveriesSheet = ({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 overflow-hidden data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
+      <SheetContent className="w-full gap-0 overflow-hidden data-[side=right]:w-full data-[side=right]:sm:max-w-4xl">
         <SheetHeader className="pr-12">
           {selectedDeliveryId ? (
             <Button

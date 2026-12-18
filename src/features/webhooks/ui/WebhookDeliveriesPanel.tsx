@@ -61,8 +61,8 @@ export const WebhookDeliveriesPanel = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full flex-col gap-1.5 sm:w-44">
           <Label htmlFor="webhook-delivery-status">Status</Label>
           <Select
             value={filters.status ?? ALL_FILTER}
@@ -86,7 +86,7 @@ export const WebhookDeliveriesPanel = ({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 sm:w-52">
           <Label htmlFor="webhook-delivery-event">Event</Label>
           <Select
             value={filters.eventName ?? ALL_FILTER}

@@ -38,7 +38,7 @@ export const WebhookDeliveriesSkeleton = () => (
             <TableHead>HTTP</TableHead>
             <TableHead>Attempts</TableHead>
             <TableHead>Created</TableHead>
-            <TableHead className="text-right"> </TableHead>
+            <TableHead className="w-16 text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -63,7 +63,7 @@ export const WebhookDeliveriesSkeleton = () => (
                 <Skeleton className="h-4 w-28" />
               </TableCell>
               <TableCell className="text-right">
-                <Skeleton className="ml-auto h-8 w-14" />
+                <Skeleton className="ml-auto size-8 rounded-md" />
               </TableCell>
             </TableRow>
           ))}
