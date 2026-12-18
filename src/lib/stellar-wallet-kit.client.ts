@@ -14,6 +14,7 @@ import {
 } from "@creit.tech/stellar-wallets-kit/modules/walletconnect.module";
 import type { WalletConnectModal } from "@walletconnect/modal";
 import { SignClient } from "@walletconnect/sign-client";
+import { MetaMaskModule } from "@metamask/connect-stellar";
 import { createWalletConnectQrModal } from "@/lib/wallet-connect-qr-modal";
 
 type AppNetwork = "testnet" | "mainnet";
@@ -72,6 +73,7 @@ export async function createKit(
       new xBullModule(),
       new LedgerModule(),
       new LobstrModule(),
+      new MetaMaskModule(),
     ],
   });
 }
